@@ -324,6 +324,11 @@ METRICS = {
     "heel_rise": m_heel_rise,
     "knee_ahead_of_toe": m_knee_ahead_of_toe,
 }
+# measure.params each metric reads from the skill, with the smallest value that makes sense
+METRIC_PARAMS = {
+    "hip_below_kneecap": {"kneecap_above_knee": 0, "kneecap_spread": 0},
+    "bar_drift": {"plate_diameter_mm": 1, "thigh_mm": 1, "thigh_mm_spread": 0},
+}
 
 
 def measure(track_json, skill):

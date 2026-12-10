@@ -52,6 +52,10 @@ def load_skill(skill_dir=SKILL_DIR):
     return skill
 
 
+def _number(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
 def _validate(skill):
     try:
         for key in ("error_model", "video_requirements", "criteria", "not_assessable_from_side"):
@@ -69,6 +73,13 @@ def _validate(skill):
             elif r["type"] != "none":
                 assert isinstance(r.get("value"), (int, float)), f"criterion '{cid}': rule value must be a number"
             assert r.get("basis") in ("document", "app_tolerance", "none"), f"criterion '{cid}': rule basis must be document, app_tolerance or none"
+            params = c["measure"].get("params") or {}
+            for name, low in analysis.METRIC_PARAMS.get(c["measure"]["metric"], {}).items():
+                assert _number(params.get(name)) and params[name] >= low, f"criterion '{cid}': measure.params.{name} must be a number of at least {low}"
+        for name, v in skill["error_model"].items():
+            assert _number(v) and v >= 0, f"error_model.{name} must be a number of at least 0"
+        for name, v in skill["video_requirements"]["view"].items():
+            assert _number(v) and v > 0, f"video_requirements.view.{name} must be a number above 0"
     except (AssertionError, AttributeError, KeyError, TypeError) as e:
         raise SkillError(f"skill/criteria.yaml is invalid: {e}") from e
 

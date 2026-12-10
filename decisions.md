@@ -17,7 +17,8 @@ Running log for the squat analysis build. Each entry says what was decided, what
 | 20:33–20:48 | Page checked in the browser. Cleanup pass. First commit. |
 | 20:48–20:57 | Advisor review. Plate-distance correction (D25), AI coach fallback (D26), unknown-view handling (D29). Second commit. |
 | 20:57–21:02 | Fresh clone: install, downloads, tests, four uploads through the API (D28). |
-| 21:02–21:35 | Evidence images, README, BUILD_NOTE, AI_USAGE, EVIDENCE. |
+| 21:02–21:16 | Evidence images, README, BUILD_NOTE, AI_USAGE, EVIDENCE. Third commit. |
+| 21:16–21:25 | Advisor review. Skill-edit validation and a phone-style upload (D31). Final commit. |
 
 ## Brief checklist
 
@@ -227,3 +228,9 @@ Taken from assignment pages 2 and 3. Each item is ticked only with a pointer to 
 - **.env:** read with a few lines of standard-library code. A variable already set in the shell wins, and empty values are skipped. `.env` is gitignored, and `.env.example` names the variable.
 - **Committed:** code, skill, tests, scripts, docs and the evidence stills. **Not committed:** the videos (third-party), the models (downloaded by script), `data/` (uploads and results) and `reference/` (the PDF).
 - **Tests and the API:** tests never call the Anthropic API. The API tests stub the AI coach, and one test runs the real parsing, validation and cost code against a fake client.
+
+### D31. Skill edits that cannot work are refused by name; phone uploads checked
+- **Problem (found in the advisor review):** the loader checked rule types and values but not `measure.params`, the error model or the view limits. Deleting the bar's `params` line made re-assess fail with "Unexpected server error", in the middle of the demo task "change a rule".
+- **Chose:** each metric declares the parameters it reads, with the smallest sensible value (`analysis.METRIC_PARAMS`). The loader checks those, every error-model value and every view limit. A bad edit now returns 422 with the field named, for example "measure.params.plate_diameter_mm must be a number of at least 1", and the previous result stays. Seven reviewer-style edits are covered by a test, and the deleted-params case was confirmed against the running server.
+- **Phone upload:** every clip so far was an H.264 MP4 from YouTube. A phone-style copy of the common sample (HEVC `.mov`, 60 fps, stored sideways with a rotation flag) was turned upright, resampled to 30 fps, and gave the same 2 reps and the same verdict counts.
+- **Principle:** Boundary Discipline. The skill file is input the reviewer controls, so it is checked where it is read.

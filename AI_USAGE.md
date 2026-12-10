@@ -17,7 +17,7 @@ The user answered four questions when asked: Claude as the AI coach, local git c
 |---|---|---|
 | Rewrite the plate tracker after it lost the plate on the common sample | A background agent on Claude Opus | A rim-support snap keeps the template match centred on the plate. Usable bar frames on the common sample went from 57% to 100%. Thresholds were set from rim support measured on four clips (D24). |
 | Build the web page from a written spec | A background agent on Claude Sonnet | `app/static/index.html`, `app.js` and `app.css` |
-| Review the approach and the finished work | The advisor tool, a stronger reviewer model that sees the whole session | Three reviews: after reading the brief (18:55), while choosing the measurements (19:22), and after the first commit (20:48) |
+| Review the approach and the finished work | The advisor tool, a stronger reviewer model that sees the whole session | Four reviews: after reading the brief (18:55), while choosing the measurements (19:22), after the first commit (20:48), and after the docs commit (21:16) |
 
 Codex was available but was not used.
 
@@ -62,6 +62,7 @@ Clip A now gets no verdicts. It still reports 7 possible reps instead of 5, whic
 | The delegated tracker said a plate "does not move with the lifter" when it had only failed to follow it. | Reading the result next to the video | A specific reason for each way the gate fails |
 | Bar drift was overstated by about 30%, always towards "does not meet". The plate is nearer the camera than the feet, so its movement looks bigger. | Advisor review, then confirmed from the clip's own plate and thigh sizes | A correction for each clip, plus an uncertainty term (D25) |
 | A clip with no person failed with a generic error, and a clip with the legs cut off was called "not a side view". | Edge-case clips made for testing | Missing points and framing gates (D27) |
+| A skill edit that deleted or mistyped a measurement parameter gave "Unexpected server error" instead of naming the field. | Advisor review, then a live re-assess with the parameter deleted | The skill loader checks every parameter, the error model and the view limits (D31) |
 
 ## What to understand before the demo
 

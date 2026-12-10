@@ -1,6 +1,6 @@
 # Build note
 
-Squat check takes a side-view squat video, tracks the body and the bar, and checks each rep against rules taken from the reference chapter. Code computes every verdict. An optional AI coach only rewrites the words. Decision numbers (D1 to D30) refer to [decisions.md](decisions.md).
+Squat check takes a side-view squat video, tracks the body and the bar, and checks each rep against rules taken from the reference chapter. Code computes every verdict. An optional AI coach only rewrites the words. Decision numbers (D1 to D31) refer to [decisions.md](decisions.md).
 
 ## Architecture
 
@@ -36,7 +36,7 @@ Page (app/static)  ── upload with progress ──►  FastAPI (app/main.py)
 
 ## Time
 
-The time box was 4 to 6 hours. Measured from the session clock (see the time log in [decisions.md](decisions.md)), the build took **about 2 h 50 min**: from about 18:45 to 21:35 IST. Between 19:45 and 20:33, two background agents worked alongside the main session (see [AI_USAGE.md](AI_USAGE.md)), so the agent time is longer than the clock time.
+The time box was 4 to 6 hours. Measured from the session clock (see the time log in [decisions.md](decisions.md)), the build took **about 2 h 40 min**: from about 18:45 to 21:25 IST. Between 19:45 and 20:33, two background agents worked alongside the main session (see [AI_USAGE.md](AI_USAGE.md)), so the agent time is longer than the clock time.
 
 ## Cost
 
@@ -63,7 +63,7 @@ At Opus 5.5 prices per million tokens ($4 input, $5 cache write, $0.40 cache rea
 
 - **Verdicts in code, words from the model.** Each verdict traces to one rule and one number, and an LLM cannot invent a threshold. The cost is that the feedback reads less personal when the AI coach is off (D3).
 - **Three verdicts from an uncertainty interval.** The app says "too close to call" more often than a single-threshold app would: 6 of 12 checks on the common sample. The page names the biggest source of doubt for each one (D10).
-- **Two pose models.** Tracking takes about twice as long, in exchange for a direct measure of where the points are unreliable (D18).
+- **Two pose models.** The pose step takes about 60% longer (5.2 s against 3.2 s on the common sample), in exchange for a direct measure of where the points are unreliable (D7, D18).
 - **Bar drift from the bar's own start, not from mid-foot.** This cancels the constant offset that an angled camera adds. It cannot tell whether the lifter started over mid-foot, and the skill states that assumption (D12).
 - **App tolerances where the document gives no number.** Bar drift and heel rise use 0.15 foot lengths, about 4 cm. The page and the skill label both as the app's own tolerance, not the document's.
 - **No automatic camera-roll correction.** A fixed 1° tilt term is added to every measurement instead, because the correction worked on some backgrounds and failed on others (D17).

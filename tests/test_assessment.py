@@ -218,3 +218,21 @@ def test_a_camera_angle_that_cannot_be_checked_is_not_assumed_side_on(tmp_path, 
     r = json.loads((tmp_path / "result.json").read_text(), parse_constant=lambda c: pytest.fail(f"{c} in served JSON"))
     assert r["view"] == {"yaw_deg": None, "class": "unknown"}
     assert {f["reason"]["code"] for f in r["findings"]} == {"wrong_view"}
+
+
+@pytest.mark.parametrize("old, new, named", [
+    ("      params: {plate_diameter_mm: 450, thigh_mm: 430, thigh_mm_spread: 30}\n", "", "plate_diameter_mm"),
+    ("plate_diameter_mm: 450", "plate_diameter_mm: 0", "plate_diameter_mm"),
+    ("kneecap_above_knee: 0.10", "kneecap_above_knee: '0.10'", "kneecap_above_knee"),
+    ("      value: 10\n", "      value: '10'\n", "back_angle_drive': rule value"),
+    ("value: [35, 55]", "value: 45", "'between' needs"),
+    ("metric: bar_drift", "metric: bar_drfit", "bar_drfit"),
+    ("observed_point: 0.02", "observed_point: two percent", "observed_point"),
+])
+def test_a_skill_edit_that_cannot_work_is_refused_with_the_field_named(tmp_path, old, new, named):
+    text = (rules.SKILL_DIR / "criteria.yaml").read_text()
+    assert text.count(old) == 1
+    shutil.copy(rules.SKILL_DIR / "SKILL.md", tmp_path / "SKILL.md")
+    (tmp_path / "criteria.yaml").write_text(text.replace(old, new))
+    with pytest.raises(rules.SkillError, match=named):
+        rules.load_skill(tmp_path)

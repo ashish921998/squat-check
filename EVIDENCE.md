@@ -164,6 +164,8 @@ These clips were made from the common sample and test patterns, then uploaded to
 | Random bytes named `.mp4` | Failed: "We couldn't read a video stream from this file. Try an MP4 or MOV straight from your phone." |
 | A `.txt` file | Refused before upload: "Please upload a video file (.mp4, .mov, .m4v, .webm, .avi, .mkv)." |
 
+A phone-style copy of the common sample was also uploaded: HEVC in a `.mov`, 60 fps, stored sideways with a rotation flag. The app turned it upright and resampled it to 30 fps. It found the same 2 reps (bottoms at 2.10 s and 6.37 s, against 2.13 s and 6.27 s) and gave the same verdict counts: 4 meet, 2 do not meet, 6 cannot assess.
+
 ## 6. Changing a rule changes the verdict
 
 The rule value of `bar_over_midfoot` was edited and the common sample re-assessed, using the cached tracking:
