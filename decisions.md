@@ -1,0 +1,181 @@
+# Decisions
+
+Running log for the squat analysis build. Each entry says what was decided, what else was considered, why, and which principle drove it. New entries go at the bottom. Entries are amended in place only to record a reversal, and the reversal says why.
+
+## Time log
+
+| Time (IST, 2026-12-10) | Event |
+|---|---|
+| ~18:45 | Session start. Read the assignment and the 35-page reference. |
+| 18:50 | First timestamp measured in the session. |
+| 18:58 | Common sample downloaded. Python 3.12 venv with MediaPipe 1.3.0 ready. |
+| 19:00–19:19 | Spikes: pose, bar tracking, occlusion, depth zoom, model speed. |
+| 19:20–19:40 | Reference passages read for each criterion. Measurement decisions D7–D15 logged. |
+| 19:42–19:51 | Clips A, B, C run through tracking. View check, bar gate, rep gate and heel artifact found and fixed (D17–D23). |
+| 19:51–19:58 | Skill file, citation checker, verdict engine, renderer, agent, job pipeline and API written. Full job runs on all four clips. Tracker fix and UI handed to two background agents. |
+
+## Brief checklist
+
+Taken from assignment pages 2 and 3. Each item is ticked only with a pointer to the evidence.
+
+- [ ] Skill: standards extracted into an inspectable rules file that the agent actually uses
+- [ ] Skill: every criterion cites its source page and section
+- [ ] Skill: lives apart from app code and can change without rewriting the app
+- [ ] Skill: says which criteria a side view can assess and which it cannot
+- [ ] Upload: side-view upload with visible upload progress
+- [ ] Upload: processing status and failure states shown
+- [ ] Upload: several reps in one video supported
+- [ ] Upload: supported formats, duration limit and recording requirements stated in the UI
+- [ ] Annotate: hips, knees, ankles and the torso points for back angle tracked
+- [ ] Annotate: barbell tracked and its path drawn
+- [ ] Annotate: reps and their bottom positions identified
+- [ ] Annotate: playable annotated video whose markings follow the movement
+- [ ] Annotate: observed points distinguished from estimates
+- [ ] Annotate: occlusion, poor framing and uncertain tracking handled explicitly
+- [ ] Assess: each finding names the rep, the criterion and its source section
+- [ ] Assess: each finding is meets / does not meet / cannot assess
+- [ ] Assess: each finding has a timestamp or frame, the measurement where relevant, and a short explanation
+- [ ] Assess: each finding has actionable feedback grounded in the standard, plus the uncertainty
+- [ ] Assess: no threshold of ours is presented as a document requirement
+- [ ] Assess: behaviour is explained when the document or the video lacks the information
+- [ ] UX: clear overall summary; a non-technical user sees what happened, where the evidence is and what to do next
+- [ ] UX: upload, analysis, annotation and feedback run on a newly uploaded video
+- [ ] UX: mocked components and manual steps disclosed
+- [ ] Submit: setup instructions with required services and env var names, no secrets
+- [ ] Submit: build note covering architecture, model and tool choices, actual time, build and per-video cost, trade-offs, limitations
+- [ ] Submit: AI-usage account covering what was delegated, what was inspected, and one mistake caught
+- [ ] Submit: evidence from the common sample and one difficult or unsuitable video, covering landmarks, bar path, source grounding and final feedback
+
+## Decisions
+
+### D1. Web app, Python backend, local launch
+- **Chose:** FastAPI backend that serves a plain HTML/CSS/JS page with no frontend build step. It launches locally with one command.
+- **Considered:** a React/Vite frontend, a mobile app, hosting on Railway.
+- **Why:** MediaPipe and OpenCV need a Python process anyway. One process and one command is the smallest thing that proves the whole flow. You chose local launch over hosting; the README will say so.
+- **Principle:** Laziness Protocol (fewest moving parts), Experience First (polish goes into one page, not a framework).
+
+### D2. Claude as the embedded agent's model
+- **Chose:** the Anthropic SDK, with the key read from `ANTHROPIC_API_KEY` in `.env`. You picked this provider.
+- **Fallback:** with no key, or with agent output that fails validation, the app still finishes. It then shows feedback text taken straight from the skill file and labels it as such.
+- **Why:** the analysis must never depend on a network call to produce its verdicts. See D3.
+
+### D3. Verdicts are computed in code; the agent writes the words
+- **Chose:** a small rules engine reads each criterion's rule from the skill file and applies it to the measured numbers, producing meets / does not meet / cannot assess. The agent receives the same skill file plus the evidence and writes the summary, explanations and feedback. Its output is rejected if it cites a criterion, page or number that is not in its inputs, or if it changes a verdict.
+- **Considered:** letting the LLM read the measurements and decide the verdicts itself.
+- **Why:** verdicts that come from code are repeatable. They can be traced to one rule and one number, which is what "investigate an incorrect result" needs during the review. An LLM comparing numbers can drift between runs and can invent a threshold, which the brief forbids.
+- **Principle:** Boundary Discipline (the model's output is untrusted input and is validated at the boundary), Prove It Works.
+
+### D4. MediaPipe Pose Landmarker (heavy) for body landmarks
+- **Chose:** MediaPipe Tasks `PoseLandmarker` with the heavy model, in video mode. Version 1.3.0 no longer ships the old `solutions.pose` API; I confirmed this by importing it.
+- **Considered:** YOLO-pose, RTMPose.
+- **Why:** MediaPipe gives heel and toe landmarks. The reference defines midfoot as halfway between the ends of the sole (reference p.8), so those two points are needed. COCO-17 models such as YOLO-pose have no foot points. MediaPipe also gives a per-landmark visibility score, which lets the app flag occluded points instead of trusting them.
+
+### D5. Common sample
+- **Source:** https://youtube.com/shorts/TRvg083BrXY ("Back Squat (side view)", FostaFit). This link was extracted from the assignment PDF's link annotation.
+- **File:** 608x1080, 30 fps, 236 frames, 7.9 s, H.264. Fetched with yt-dlp.
+- **Why gitignored:** the clip is third-party content, so videos stay out of git. `scripts/fetch_samples.sh` re-downloads them.
+
+### D6. Difficult and unsuitable clips (named before download)
+- **Candidate A, difficult:** https://www.youtube.com/watch?v=pIyS47fA8yk ("Intake - Squat High Bar - 280x5 - side view"). It is a real gym set: heavier load, five reps, and a high-bar position, which the reference contrasts with its low-bar standard.
+- **Candidate B, unsuitable:** https://www.youtube.com/watch?v=-bJIpOq-LWk ("How to do a Barbell Back Squat", NASM). It is expected to be a non-side camera angle. If it turns out to be a side view, I'll swap it for a front-view clip and log the swap here.
+- **Why:** A tests whether measurement holds up on realistic footage. B tests whether the app refuses to invent results when the view is wrong.
+
+### D7. Keep the heavy pose model; 60 s duration limit
+- **Measured:** heavy runs at 13 ms per frame on this M4 (3.2 s for the 236-frame sample); full runs at 6 ms. On the sample their lower-body landmarks differ by a median of 6–8 px. The shoulder hidden behind the plate differs by 21 px.
+- **Chose:** heavy. A 60 s clip at 30 fps costs about 25 s of pose time, which is acceptable. Uploads above 30 fps are resampled to 30.
+- **Why:** the speed difference does not matter at this size, and the heavy model is the more accurate one. The 21 px disagreement on the hidden shoulder feeds the error model in D10.
+- **Principle:** Explain the Number. The earlier 67 s timing included a full-frame circle search on every frame, so it was not the pose cost.
+- **Reversed (19:45):** both models now run on every frame. Heavy stays the primary; full is the second opinion whose disagreement becomes uncertainty (D18). Cost: 236 frames in 5.2 s, 1166 frames in 26 s.
+
+### D8. Bar = centre of the near plate, found once and then template-tracked
+- **Chose:** look for the plate with a circle search in a box around the shoulder over the first 15 frames. Score each candidate on rim edge support, dark interior, uniform interior, and whether it contains the shoulder. Then follow that plate frame by frame with masked template matching (normalised cross-correlation over the inner 80% of the disk). The position always updates, and the match score is recorded as a per-frame confidence.
+- **Rejected:** a full-frame circle search on every frame (it locked onto background circles and picked a radius of 137 px where the true radius was 93 px). Also rejected: a correlation template that only moved when the score passed 0.9. It froze and lost the plate in 112 of 236 frames.
+- **Why the plate centre:** on a side view it lies on the bar axis. It is the only part of the bar that stays visible, and the plate is large enough to track reliably.
+- **Limits:** no plate, or a plate cut off at the frame edge, means no bar track. The bar criteria then say cannot assess.
+- **Reversed (19:50):** the "dark interior" score fails on coloured bumper plates (clip A's are red), and the first 15 frames may not show the plate. Init now searches frames sampled across the whole clip and scores each circle on rim edge support plus a bonus when it contains the shoulder. A false-lock gate was added (D19).
+
+### D9. Occlusion rule: behind the plate means estimated
+- **Chose:** a landmark inside the tracked plate disk is marked *estimated (behind the plate)* whatever visibility MediaPipe reports. A landmark with visibility below 0.5 is also *estimated*. Points are drawn solid when observed and hollow when estimated.
+- **Why:** MediaPipe reported visibility 1.0 for shoulders that were fully hidden by the plate on the sample. Its visibility score cannot be trusted under the plate.
+- **Near side:** the side with the higher mean visibility over the clip (left on the sample). Facing direction comes from the sign of toe x minus heel x.
+
+### D10. Verdicts compare an uncertainty interval with the threshold
+- **Chose:** each measurement carries a value *v* and an uncertainty *u*. A criterion *meets* when the whole interval [v−u, v+u] passes its threshold. It *does not meet* when the whole interval fails. Otherwise it is *cannot assess (too close to call)*. Missing inputs also give cannot assess, with a separate reason.
+- **Error model (app assumption, editable in the skill file):** an observed landmark is uncertain by 4% of thigh length (about 5.5 px on the sample, in line with the 6–8 px gap between pose models). An estimated landmark is uncertain by 15% of thigh length (about 21 px, matching the hidden-shoulder gap). Angle and distance uncertainties are derived from these values.
+- **Why:** one rule applied the same way everywhere is easy to explain and to audit. The rule makes the app say "can't tell" exactly when the evidence cannot separate pass from fail, which is what the brief means by "unassessable beats invented precision".
+- **Reversed (19:45):** the observed-point noise is now 2% of thigh length, not 4%. 4% was too pessimistic for the heel, where the two models differ by a median 2.4 px. The gap between the two pose models is added as its own term instead (D18). The final terms are landmark noise, pose-model disagreement, camera tilt (D17), camera angle (D20) and, for depth, the kneecap estimate. They combine as a root sum of squares.
+- **Principle:** Model the Domain (the verdict is a function of the interval and the threshold, not ad-hoc branches per criterion), Explain the Number.
+
+### D11. Depth: the hip joint centre against an estimated top of the kneecap
+- **Document:** "hips dropping below level with the top of the patellas" (ref p.15). Figure 2-1 (ref p.2) defines the two landmarks: the top of the patella (A) and the hip joint, identified by the apex of the shorts crease (B).
+- **What the model sees:** hip and knee joint centres. B is the hip joint, so it matches. A, the top of the kneecap, sits above the knee joint centre and the model does not output it.
+- **App assumption:** the top of the kneecap sits 5–15% of thigh length above the knee joint centre. In joint-centre terms the document threshold becomes a thigh angle of −5.7° ± 2.9°, where a positive angle means the hip centre is below the knee centre. That band is combined with landmark noise (3.2°) as a root sum of squares, giving ±4.3°.
+- **Resulting cut points:** meets at a thigh angle of −1.4° or more. Does not meet below −10.0°. Anything between is too close to call.
+- **Rejected:** finding the shorts crease and the kneecap on the body silhouette using the segmentation mask. It costs hours, is fragile wherever hands or plates overlap, and cannot be checked without ground truth.
+- **Caveat logged before the final run:** the spike put the sample's bottoms at +1.6° and −0.7°, close to the cut point. Those verdicts depend on the 5–15% assumption, and the evidence will say so.
+- **Reversed (19:45):** the fixed cut points are gone. The metric is now the slope of the line from the estimated top of the kneecap (knee centre raised by 10% of thigh length) to the hip, and the rule is the document's own: at least 0°. The 5–15% band enters as a "kneecap estimate" uncertainty term (about 3°). Expected and measured result on the sample: too close to call, because the two pose models disagree by 11–13° at the bottom (D18). I did not move the kneecap band to rescue a verdict.
+
+### D12. Bar path: drift from the bar's own standing position
+- **Document:** good technique is keeping the bar "vertically aligned with the balance point" (ref p.11). The midfoot is halfway along the sole (ref p.8). At the bottom the back angle should "place the bar over the middle of the foot" (ref p.22). At light weights the bar "may be forward of the midfoot" (ref p.8).
+- **Chose:** the verdict uses the largest horizontal drift of the plate centre from its position at the start of the rep, measured in foot lengths. The absolute offset from the midfoot at the bottom is shown as an estimate only.
+- **Why:** when the camera is not square to the bar, the near plate's centre sits off the bar's midpoint by a near-constant amount. On the sample, the sleeve tip sat about (−15, −38) px from the plate centre. Drift cancels that constant offset; the absolute offset does not.
+- **Threshold:** the document gives no number. It says tolerance shrinks as load rises, with essentially zero deviation tolerable at 1RM loads (ref p.11). The app tolerance is 15% of foot length, about 4 cm, and it is labelled as the app's tolerance, not the document's. Feedback cites the light-weight caveat.
+
+### D13. Criteria in scope
+- **Assessed from the side:** depth (p.15, Fig 2-1 p.2); bar over midfoot through the rep (pp.8, 11, 22); back angle about 45° at the bottom (p.22, Fig 2-13); back angle held during the drive up (p.32, Fig 2-22); heels flat (p.22, Fig 2-13; p.24).
+- **Measured but not judged:** knees "just a little forward of the toes" (p.22). The document gives no limit, so the verdict is cannot assess with the reason *no measurable standard*, and the measurement is still shown.
+- **Not assessable from a side view:** stance width and toe angle (p.32), knees out in line with the feet (pp.22, 32), bar placement below the spine of the scapula (p.32; the plate hides it), eye gaze (pp.24, 32), breath and back tightness (p.32).
+- **Back angle at the bottom** uses the hip→shoulder line. The shoulder is usually behind the plate, so it carries the estimated-point uncertainty and is often too close to call. **Back angle held on the way up** uses the change in the hip→bar line from the bottom, because the bar sits at a fixed spot on the back and the constant offset cancels.
+- **Why this set:** each criterion is in the document, can be seen from the side, and can be measured with points the app actually tracks. Everything else is listed with its reason instead of being guessed.
+
+### D14. Citation numbering and a checker
+- **Rule:** reference page = PDF page − 3. Reference pages 1–35 are PDF pages 4–38.
+- **Mistake caught:** my working notes placed the depth rule on reference p.14. Page extraction shows it on p.15 (PDF p.18). From now on every criterion in the skill carries a short key phrase. `scripts/verify_skill_citations.py` checks that each phrase appears on the cited page, so a wrong page fails the check.
+- **Principle:** Encode Lessons in Structure.
+
+### D15. Agent call
+- **Chose:** one call to `claude-opus-5-5` per analysis, with the skill file as the system prompt and the evidence JSON (measurements and verdicts) as the user message, using structured JSON output. Model id and pricing come from the claude-api skill reference ($4 in / $20 out per million tokens).
+- **Validation:** the reply must cover exactly the (rep, criterion) pairs it was given. Every number it writes must appear in its inputs, and every page it cites must belong to that criterion. Anything that fails falls back to the skill's own text, labelled as fallback.
+- **Amended (19:55):** the call streams (`messages.stream` + `get_final_message`), because 40+ findings can produce several thousand output tokens and the SDK guidance is to stream long outputs. Effort is set explicitly to `medium` (Opus 5.5 thinking cannot be turned off). The system prompt (SKILL.md + criteria.yaml) carries `cache_control`, so a re-assess within five minutes reads it from cache. A `stop_reason` other than `end_turn` (refusal, max_tokens) falls back. With no credentials the SDK raises `TypeError` at request time; that path also falls back with a visible note.
+
+### D16. A third clip for the refusal path (named before download)
+- **Finding:** candidate B (https://www.youtube.com/watch?v=-bJIpOq-LWk) turned out to be an angled view of about 25–35°, not a front view. It is a rendered tutorial with a text overlay, and both plates are visible. It stays in the evidence as the *angled* case.
+- **Candidate C, unsuitable:** https://www.youtube.com/watch?v=rrJIyZGlK8c ("How To Do A Barbell Back Squat", 24 s). I'll check its thumbnail first. It is kept only if it shows a front or near-front view, which the app should refuse to judge. If it doesn't, the refusal evidence falls back to a crop of the common sample with the feet cut off. That crop makes a framing failure.
+- **Result:** C is mostly a rear view, with cuts to close-ups of shoes and plates. A rear view is as unusable as a front view for side-view criteria, so C is kept as the unsuitable clip. Its estimated camera angle is 90° and every side-view criterion comes back "cannot assess: wrong view".
+
+### D17. Camera roll: an uncertainty term, not a correction
+- **Measured:** on the common sample the background rack uprights lean −0.84°, −0.99° and 0.0° (ropes gave +1.3° and +6.0° and were ignored). Roll is about −0.5° to −1°. The bar's 37 px drift on the sample would need about 6° of roll, so roll does not explain it. On clip A the wide-angle lens bends background lines, so measuring roll from the background is unreliable.
+- **Chose:** no automatic roll correction. Every angle carries a 1.0° camera-tilt term, and bar drift carries the same tilt over the bar's vertical travel. The UI asks the user to keep the phone level using the camera grid.
+- **Why:** a correction that only works on some backgrounds would add error on the others. A stated tolerance is honest everywhere.
+- **Principle:** Laziness Protocol, Explain the Number.
+
+### D18. Two pose models; their disagreement is uncertainty
+- **Measured:** at the sample's deepest frames the heavy and full models disagree about the thigh angle by 7–10° (heavy +0.5 to +1.6°, full −6 to −14°), and about depth by 11–13° once the kneecap offset is applied.
+- **Chose:** run both. Heavy gives the value; |heavy − full| is added to the uncertainty of every body measurement. The UI names it ("our two pose models disagree here").
+- **Why:** a single model's landmark looks precise when it is not. Model disagreement is direct evidence of how well the frame pins down a joint, and it is largest exactly where the joint is hardest to see.
+- **Consequence:** depth on the sample is "too close to call" for both reps. That is the honest answer for this footage.
+
+### D19. False-lock gate for the bar
+- **Chose:** the plate track is used only if the plate's height correlates with the hip's height at r ≥ 0.8 over confidently tracked frames, and its median distance from the shoulder is at most one torso length. Otherwise the bar criteria say "cannot assess" with the reason.
+- **Measured:** common r = 0.996, 0.38 torso; B 0.994, 0.44; C 0.996, 0.45; A 0.53, 1.29, rejected. A's plate track is correct during the reps, but A's hip track is not (D21), so the gate cannot confirm it. Rejecting a correct track is the safe error.
+- **Rejected:** correlating with the shoulder. The shoulder sits behind the plate in every side view, so it is the worst reference (common gave r = 0.62).
+
+### D20. View check from hip overlap; camera angle as an uncertainty term
+- **Chose:** in a true side view the two hips overlap. Their horizontal spacing divided by thigh length, with an assumed hip-joint spacing of 0.45 thigh lengths, gives the camera's angle away from side-on. Above 20° the result is flagged "angled"; above 45° side-view criteria are not assessed.
+- **Measured:** common 7°, A 27°, B 34°, C 90°. B's two plates are both visible; their separation gives about 21°, so the hip estimate runs high, which errs toward caution.
+- **Camera-angle term:** an angled camera makes sagittal lines look steeper: true angle = atan(tan(seen) × cos(camera angle)). The difference is added to every angle's uncertainty. Horizontal distances are in foot lengths, and the foot shortens by the same factor, so they need no term. Heel height is vertical and gets the factor.
+- **Rejected:** MediaPipe world-landmark yaw (common 9°, A 28°, B 26°: it cannot separate A from B either, and it is noisier under occlusion). Fixed "angled" penalties were tried first and replaced because they were arbitrary.
+
+### D21. Rep detection must not invent reps
+- **Mistake caught:** clip A first produced 14 reps (it has 5), several with confident "does not meet depth" verdicts at moments where the lifter was standing. The hip landmark jumps by hundreds of pixels behind the rack upright.
+- **Chose:** frames where the hip is missing or the two models disagree about it by more than 0.25 thigh lengths are not trusted. Reps need a hip drop of at least 0.4 thigh lengths and 1 s between bottoms. A rep is marked untrackable, and every criterion "cannot assess", if it lasts under 0.8 s, if fewer than 80% of its frames have a trusted hip, or if the hip or knee is missing at the bottom.
+- **Result:** A gives 7 candidate reps, all untrackable, and no verdicts. Common (2 reps) and B (3 reps) are unchanged.
+
+### D22. Heel rise: cancel the model's foot tilt
+- **Mistake caught:** with the foot flat, the heel point rose about 5 px at the bottom of every rep while the toe point sank about 5 px into the floor. The pose model tilts its foot points as the shin leans forward. A heel-only measure read 0.08 foot lengths of "rise" on a lifter whose heels stay down.
+- **Chose:** twice the rise of the foot's midpoint (heel + toe) at the bottom, against the start of the rep. A real heel rise pivots the foot about the toes, and this measure then equals the heel's rise; the model's tilt about the middle cancels.
+- **Threshold:** measured resolution on clean clips is ±0.08 to ±0.11 foot lengths, so a 0.08 tolerance could never pass. The app tolerance is now 0.15 foot lengths (about 4 cm), labelled as the app's, and the rule note says smaller rises cannot be ruled out.
+
+### D23. The annotated video shows tracking only
+- **Chose:** the video draws observed points filled, estimated points hollow, missing points not at all; the bar path coloured by confidence; a mid-foot line; the rep counter and a BOTTOM marker. Verdicts appear only on the page.
+- **Why:** re-assess after a skill edit then needs no re-render, and the video stays a neutral record of what was tracked.

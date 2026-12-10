@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Squat check</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <p class="brand">Squat check</p>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+
+  <!-- HOME: shown before an upload -->
+  <section id="view-home" aria-labelledby="home-title">
+    <h1 id="home-title">Check your squat video</h1>
+    <p class="lead">Upload a side-view video of your barbell back squats. We mark your hips, knees, ankles, back and the bar, find each rep, and check it against the squat standard in Starting Strength, &ldquo;The Squat&rdquo;.</p>
+
+    <form id="upload-form" class="card" novalidate>
+      <h2>Upload your video</h2>
+      <label class="drop" id="drop" for="file">
+        <span class="drop-main">Drop a video here, or <span class="fake-link">choose a file</span></span>
+        <span class="drop-sub" id="limits-line">Loading limits&hellip;</span>
+        <input type="file" id="file" name="file">
+      </label>
+      <p id="upload-error" class="error" role="alert" hidden></p>
+    </form>
+
+    <div class="grid2">
+      <section class="card" aria-labelledby="req-title">
+        <h2 id="req-title">How to film it</h2>
+        <ul class="ticks">
+          <li>Film from the <strong>side</strong>, with the phone at <strong>hip height</strong>.</li>
+          <li>Keep the phone <strong>level</strong> (use your camera's grid).</li>
+          <li>Keep your <strong>whole body</strong> and the <strong>near weight plate</strong> in frame for the whole set.</li>
+          <li>Start <strong>standing with the bar on your back</strong>.</li>
+          <li>Keep the camera <strong>still</strong>, in <strong>good light</strong>.</li>
+          <li>No cuts or edits.</li>
+        </ul>
+        <h3>File limits</h3>
+        <ul id="limits-list" class="plain"><li>Loading&hellip;</li></ul>
+      </section>
+
+      <section class="card" aria-labelledby="na-title">
+        <h2 id="na-title">What a side view cannot judge</h2>
+        <p class="muted">These parts of the squat need a front or overhead view, so we do not score them.</p>
+        <ul id="na-home" class="plain"><li>Loading&hellip;</li></ul>
+      </section>
+    </div>
+  </section>
+
+  <!-- WORKING: uploading / processing -->
+  <section id="view-working" aria-labelledby="working-title" hidden>
+    <h2 id="working-title" tabindex="-1">Working on your video</h2>
+    <div class="card">
+      <p id="working-status" class="status" role="status" aria-live="polite">Starting&hellip;</p>
+      <div class="bar-row">
+        <progress id="working-bar" max="100" value="0" aria-labelledby="working-status"></progress>
+        <span id="working-pct" class="pct">0%</span>
+      </div>
+      <ol id="steps" class="steps"></ol>
+    </div>
+  </section>
+
+  <!-- FAILED -->
+  <section id="view-failed" aria-labelledby="failed-title" hidden>
+    <h2 id="failed-title" tabindex="-1">We couldn't finish this video</h2>
+    <div class="card fail">
+      <p id="failed-msg" role="alert"></p>
+      <button type="button" class="btn" id="failed-retry">Try another video</button>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section id="view-result" aria-labelledby="result-title" hidden>
+    <div class="result-head">
+      <h2 id="result-title" tabindex="-1">Your squat check</h2>
+      <button type="button" class="btn secondary" id="result-again">Check another video</button>
+    </div>
+    <p class="muted" id="result-file"></p>
+
+    <div id="view-banner"></div>
+
+    <section class="card" aria-labelledby="video-title">
+      <h3 id="video-title">Annotated video</h3>
+      <video id="player" controls playsinline preload="metadata"></video>
+      <p id="video-error" class="error" role="alert" hidden>The annotated video could not be loaded.</p>
+      <div class="legend" aria-label="Legend">
+        <ul>
+          <li><span class="sw dot filled"></span> Filled dot: a point we observed</li>
+          <li><span class="sw dot hollow"></span> Hollow dot: an estimated point (hidden or uncertain)</li>
+          <li><span class="sw line blue"></span> Blue line: bar path</li>
+          <li><span class="sw line lightblue"></span> Lighter blue: bar path, less certain</li>
+          <li><span class="sw line green"></span> Green dashed line: mid-foot</li>
+          <li><span class="sw tag">BOTTOM</span> The deepest point of each rep</li>
+        </ul>
+        <p class="muted">Points we could not find are not drawn, so a gap means &ldquo;not seen&rdquo;, not &ldquo;fine&rdquo;.</p>
+      </div>
+    </section>
+
+    <div id="result-body"></div>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p class="muted">Nothing here is mocked. Every number and verdict comes from measurements of your video and the rules in <code>skill/criteria.yaml</code>. The AI coach, when it is switched on, only writes the wording, and its text is checked against the evidence.</p>
+</footer>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,322 @@
+# Squat technique criteria, taken from the reference document.
+#
+# The app reads this file on every analysis and every "Re-assess" click.
+# Change a number or a sentence here and the next assessment uses it; no code change needed.
+#
+# Each criterion records:
+#   source      the reference page(s), section and a short key phrase that appears on that page
+#               (scripts/verify_skill_citations.py checks every phrase against its page)
+#   side_view   whether a side-on video can assess it, and why
+#   measure     what the app measures and the assumptions behind it
+#   rule        how a measurement becomes a verdict, and whether the threshold comes from the
+#               document ("document") or is the app's own reading ("app_tolerance")
+#   feedback    fallback coaching text, used when the agent is unavailable
+#
+# Page numbers: reference page = PDF page - 3 in AI_Engineer_Hiring_Assignment.pdf
+# (reference pages 1-35 are PDF pages 4-38).
+
+version: 1
+document:
+  title: 'Starting Strength, Chapter 2 "The Squat"'
+  pages: reference pages 1-35 (PDF pages 4-38 of the assignment)
+
+# How every verdict is decided (app rule, not from the document):
+# each measurement has a value v and an uncertainty u.
+#   meets            the whole range v-u .. v+u passes the rule
+#   does_not_meet    the whole range fails the rule
+#   cannot_assess    the range straddles the threshold (too close to call), an input is missing,
+#                    the view is wrong, or the document gives no measurable limit
+verdict_rule: interval
+
+# App assumptions about usable footage. Not from the document.
+video_requirements:
+  view:
+    # In a true side view the two hips overlap. Their horizontal spacing, divided by thigh length,
+    # gives the camera's angle away from side-on, assuming hip-joint spacing = 0.45 x thigh length.
+    hip_width_to_thigh: 0.45
+    warn_above_deg: 20           # "angled": still assessed, with a warning
+    reject_above_deg: 45         # "not a side view": side-view criteria are not assessed
+    # Every angle measurement also carries the error this camera angle would cause
+    # (an angled camera makes torso and thigh lines look steeper than they are).
+
+# App assumptions used to build each measurement's uncertainty. Not from the document.
+error_model:
+  observed_point: 0.02           # landmark noise for an observed point, as a fraction of thigh length
+  estimated_point: 0.15          # landmark noise for an estimated point (hidden or low visibility)
+  bar_centre: 0.03               # plate-centre noise, as a fraction of plate radius
+  camera_roll_deg: 1.0           # assumed tilt of a phone held level
+  # The two pose models (heavy and full) are both run; their disagreement is added to every
+  # body-landmark measurement.
+
+criteria:
+  - id: depth
+    title: Depth
+    question: Did the hips drop below the top of the kneecap?
+    standard: >-
+      Squat deep. At the bottom, the hip joint (seen as the apex of the crease at the hip)
+      must drop below the level of the top of the kneecap.
+    source:
+      - page: 15
+        section: The full squat (correct depth)
+        key_phrase: hips dropping below level with the top of the patellas
+      - page: 2
+        section: Figure 2-1, depth landmarks
+        key_phrase: must drop below parallel with the ground
+      - page: 22
+        section: Figure 2-13, the bottom position
+        key_phrase: the hips are back
+    side_view: {assessable: true, why: Hip and knee heights are visible in profile.}
+    measure:
+      metric: hip_below_kneecap
+      unit: deg
+      description: >-
+        Slope of the line from the top of the kneecap to the hip joint at the deepest frame.
+        Positive means the hip is lower than the kneecap top.
+      assumption: >-
+        The pose model marks the knee joint centre, not the kneecap. The app places the top of
+        the kneecap 10% of thigh length above the knee joint centre, give or take 5%.
+      params: {kneecap_above_knee: 0.10, kneecap_spread: 0.05}
+    rule:
+      type: at_least
+      value: 0
+      basis: document
+      note: The hip must end up lower than the top of the kneecap, so the slope must be above 0.
+    feedback:
+      meets: >-
+        Depth meets the standard. Keep reaching this depth on every rep; anything higher is a
+        partial squat (p.15).
+      does_not_meet: >-
+        Squat deeper. Sink until the crease of your hip is clearly below the top of your
+        kneecap (p.15, Figure 2-1 on p.2), keeping your hips back and knees out (p.22).
+      cannot_assess: >-
+        We could not tell whether you reached depth. Film from the side at hip height, and sink
+        until your hip crease is clearly below the top of your kneecap so there is no doubt (p.15).
+
+  - id: bar_over_midfoot
+    title: Bar over mid-foot
+    question: Did the bar travel straight up and down over the middle of the foot?
+    standard: >-
+      Keep the bar vertically aligned with the middle of the foot, the balance point, through
+      the whole rep. Mid-foot is halfway between the two ends of the sole. With light weights
+      the bar may sit a little forward of mid-foot; the heavier the weight, the less drift is
+      tolerable.
+    source:
+      - page: 11
+        section: Balance and the bar path
+        key_phrase: keep the bar vertically aligned with the balance point
+      - page: 8
+        section: Balance over the midfoot
+        key_phrase: halfway between either end of the sole
+      - page: 8
+        section: Light weights
+        key_phrase: the bar may be forward of the midfoot
+      - page: 22
+        section: Figure 2-13, the bottom position
+        key_phrase: place the bar over the middle of the foot
+    side_view: {assessable: true, why: The near plate's centre marks the bar, and the foot is visible.}
+    measure:
+      metric: bar_drift
+      unit: foot
+      description: >-
+        Largest horizontal movement of the bar (plate centre) away from where it was at the
+        start of the rep, in foot lengths. The offset from mid-foot at the bottom is also shown,
+        as an estimate only, because camera angle shifts it.
+      assumption: >-
+        The lifter starts each rep balanced, with the bar over mid-foot. Measuring drift from
+        that start cancels the constant offset a slightly angled camera adds.
+    rule:
+      type: at_most
+      value: 0.15
+      basis: app_tolerance
+      note: >-
+        The document gives no number. It says the tolerable drift shrinks as the weight rises,
+        to essentially zero at a one-rep max (p.11). 0.15 foot lengths (about 4 cm) is the app's
+        tolerance.
+    feedback:
+      meets: >-
+        The bar stayed over your mid-foot. Keep this path as the weight goes up; heavier weights
+        tolerate less drift (p.11).
+      does_not_meet: >-
+        The bar drifted away from mid-foot. Keep it over the middle of your foot all the way down
+        and up (pp.8, 11). With light weights some forward position is normal (p.8), so this
+        matters more as the load rises.
+      cannot_assess: >-
+        We could not follow the bar well enough. Keep the end of the bar and its plate inside the
+        frame for the whole set, filmed from the side.
+
+  - id: back_angle_bottom
+    title: Back angle at the bottom
+    question: Was the back inclined at about 45 degrees at the bottom?
+    standard: >-
+      At the bottom the back is inclined at about 45 degrees, not vertical, which puts the bar
+      over the middle of the foot.
+    source:
+      - page: 22
+        section: The bottom position (text and Figure 2-13)
+        key_phrase: inclined at about a 45-degree angle
+    side_view: {assessable: true, why: The hip-to-shoulder line is visible in profile.}
+    measure:
+      metric: back_angle_bottom
+      unit: deg
+      description: Angle between the hip-to-shoulder line and the floor at the deepest frame.
+      assumption: >-
+        Uses the shoulder point from the pose model. In side views the plate usually hides the
+        shoulder, so this point is often an estimate and the uncertainty is large.
+    rule:
+      type: between
+      value: [35, 55]
+      basis: app_tolerance
+      note: >-
+        The document says "about 45 degrees" (p.22). The app reads "about" as within 10 degrees;
+        that band is the app's choice, not the document's.
+    feedback:
+      meets: Your back angle at the bottom is close to the 45 degrees the document describes (p.22).
+      does_not_meet: >-
+        Aim for the bottom position on p.22: hips back, knees just a little in front of the toes,
+        and the back inclined at about 45 degrees so the bar sits over mid-foot. A more upright
+        back usually means the hips are not back far enough.
+      cannot_assess: >-
+        We could not measure your back angle reliably, usually because the plate hides your
+        shoulder. The document's bottom position has the back at about 45 degrees (p.22).
+
+  - id: back_angle_drive
+    title: Back angle on the way up
+    question: Did the hips drive straight up while the back angle held, without the chest falling forward?
+    standard: >-
+      Drive the hips straight up out of the bottom, not forward. The back angle during the drive
+      up is critical; letting the chest flop forward lets the bar drift forward of mid-foot.
+    source:
+      - page: 32
+        section: Figure 2-22, the drive up
+        key_phrase: The back angle during the drive up from the bottom is critical
+      - page: 32
+        section: Squatting the empty bar
+        key_phrase: driving your butt straight up, not forward
+      - page: 23
+        section: Hip drive
+        key_phrase: drive your hips up out of the bottom
+      - page: 24
+        section: Gaze and hip drive
+        key_phrase: enables your hip drive to function almost automatically
+    side_view: {assessable: true, why: Hip and bar heights are visible in profile.}
+    measure:
+      metric: back_angle_loss
+      unit: deg
+      description: >-
+        How much more horizontal the hip-to-bar line became during the first half of the way up,
+        compared with the bottom.
+      assumption: >-
+        The bar sits at a fixed spot on the back, so the change in the hip-to-bar line follows
+        the change in back angle even when the shoulder is hidden.
+    rule:
+      type: at_most
+      value: 10
+      basis: app_tolerance
+      note: >-
+        The document says the back angle on the way up is critical and warns against flopping
+        forward (p.32), but gives no number. 10 degrees is the app's tolerance.
+    feedback:
+      meets: You held your back angle out of the bottom. Keep driving your hips straight up (pp.23, 32).
+      does_not_meet: >-
+        Your chest fell forward as you came up. Drive your hips straight up, not forward, and keep
+        the back angle you had at the bottom (pp.23, 32). Keeping your eyes on a spot on the floor
+        a few feet ahead helps (p.24).
+      cannot_assess: >-
+        We could not follow your hips and the bar well enough on the way up. Keep the whole body
+        and the bar's plate in frame, filmed from the side.
+
+  - id: heels_down
+    title: Heels down
+    question: Did the feet stay flat, with the heels down?
+    standard: The feet stay flat on the floor with the heels down throughout the squat.
+    source:
+      - page: 22
+        section: Figure 2-13, the bottom position
+        key_phrase: the feet are flat on the ground
+      - page: 24
+        section: Gaze experiment (bottom position)
+        key_phrase: knees out, toes out, and heels down
+      - page: 32
+        section: Squatting the empty bar (balance)
+        key_phrase: evenly balanced over the middle of your feet
+    side_view: {assessable: true, why: Heel height is visible in profile.}
+    measure:
+      metric: heel_rise
+      unit: foot
+      description: >-
+        How far the heel has risen at the bottom of the rep, compared with the start of the rep,
+        in foot lengths.
+      assumption: >-
+        The pose model's foot points tilt as the shin leans forward (heel point up, toe point down)
+        even when the foot is flat. A real heel rise pivots the foot about the toes. The app therefore
+        doubles the rise of the foot's midpoint, which cancels the tilt and equals the heel's rise when
+        the foot pivots about the toes.
+    rule:
+      type: at_most
+      value: 0.15
+      basis: app_tolerance
+      note: >-
+        The document says feet flat and heels down (pp.22, 24) without a number, so any visible rise is
+        a fault. From a phone video the app resolves heel height only to about ±0.1 foot lengths
+        (measured on the sample clips), so it flags rises above 0.15 foot lengths (about 4 cm) and
+        cannot rule out smaller ones.
+    feedback:
+      meets: >-
+        No heel rise was detected (the app cannot see rises smaller than about 4 cm). Keep your
+        weight balanced over the middle of your feet (p.32).
+      does_not_meet: >-
+        Your heels came up. Keep your feet flat and your weight balanced over mid-foot (pp.22, 32);
+        sitting back with the hips, rather than pushing the knees forward, keeps the heels down.
+      cannot_assess: We could not see your heels clearly. Keep both feet in frame, filmed from the side.
+
+  - id: knee_position
+    title: Knees at the bottom
+    question: Were the knees just a little forward of the toes at the bottom?
+    standard: At the bottom the knees are just a little forward of the toes.
+    source:
+      - page: 22
+        section: Figure 2-13, the bottom position
+        key_phrase: the knees are just a little forward of the toes
+    side_view: {assessable: true, why: Knee and toe positions are visible in profile.}
+    measure:
+      metric: knee_ahead_of_toe
+      unit: foot
+      description: How far the knee is in front of the toe tip at the deepest frame, in foot lengths.
+    rule:
+      type: none
+      basis: none
+      note: >-
+        "Just a little" has no measurable limit in the document, so the app shows the measurement
+        without a verdict rather than inventing one.
+    feedback:
+      cannot_assess: >-
+        Shown for reference only: the document's bottom position has the knees just a little in
+        front of the toes (p.22).
+
+# Standards in the document that a side-on video cannot judge. Listed, cited and never guessed.
+not_assessable_from_side:
+  - id: stance
+    title: Stance width and toe angle
+    page: 32
+    key_phrase: toes pointed out about 30 degrees
+    why: Stance width and toe angle need a front or overhead view.
+  - id: knees_out
+    title: Knees out, in line with the feet
+    page: 22
+    key_phrase: in a parallel line with your feet
+    why: Whether the knees track over the feet is a front-view question.
+  - id: bar_placement
+    title: Bar placement on the back
+    page: 32
+    key_phrase: just below the spine of the scapula
+    why: The plate hides the back where the bar sits, and the scapula is not tracked.
+  - id: gaze
+    title: Eye gaze down at the floor
+    page: 24
+    key_phrase: look at a point on the floor 4 or 5 feet in front of you
+    why: The plate usually hides the head, and gaze direction is not tracked.
+  - id: breath_and_back
+    title: Breath hold and a tight, flat back
+    page: 32
+    key_phrase: the back is held tight in lumbar and thoracic extension
+    why: Breathing and spinal extension are not visible to body landmarks.
