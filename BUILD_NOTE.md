@@ -1,6 +1,6 @@
 # Build note
 
-Squat check takes a side-view squat video, tracks the body and the bar, and checks each rep against rules taken from the reference chapter. Code computes every verdict. An optional AI coach only rewrites the words. Decision numbers (D1 to D31) refer to [decisions.md](decisions.md).
+Squat check takes a side-view squat video, tracks the body and the bar, and checks each rep against rules taken from the reference chapter. Code computes every verdict. An optional AI coach only rewrites the words. Decision numbers (D1 to D33) refer to [decisions.md](decisions.md).
 
 ## Architecture
 
@@ -36,7 +36,7 @@ Page (app/static)  ── upload with progress ──►  FastAPI (app/main.py)
 
 ## Time
 
-The time box was 4 to 6 hours. Measured from the session clock (see the time log in [decisions.md](decisions.md)), the build took **about 2 h 40 min**: from about 18:45 to 21:25 IST. After you signed in, the live AI coach run, its review and the fixes took about 45 minutes more, from 21:45 to 22:30. Between 19:45 and 20:33, two background agents worked alongside the main session (see [AI_USAGE.md](AI_USAGE.md)), so the agent time is longer than the clock time.
+The time box was 4 to 6 hours. Measured from the session clock (see the time log in [decisions.md](decisions.md)), the build took **about 2 h 40 min**: from about 18:45 to 21:25 IST. After you signed in, the live AI coach run, two reviews and the fixes took about 1 h 09 min more, from 21:45 to 22:54. Between about 19:55 and 20:33, two background agents worked alongside the main session (see [AI_USAGE.md](AI_USAGE.md)), so the agent time is longer than the clock time.
 
 ## Cost
 
@@ -55,21 +55,21 @@ The time box was 4 to 6 hours. Measured from the session clock (see the time log
 
 | Part of the call | Tokens | Price per million | Cost |
 |---|---|---|---|
-| Input: the evidence and the request | 6,532 | $4.00 | $0.026 |
-| Cache write: the skill, sent as the system prompt | 7,071 | $5.00 | $0.035 |
-| Output, including the model's thinking | 3,566 | $20.00 | $0.071 |
-| **Total** | | | **$0.133** |
+| Input: the evidence and the request | 6,532 | $4.00 | $0.0261 |
+| Cache write: the skill, sent as the system prompt | 7,071 | $5.00 | $0.0354 |
+| Output, including the model's thinking | 3,566 | $20.00 | $0.0713 |
+| **Total** | | | **$0.1328** |
 
 The call took 32 s, so the video took 40 s from upload to result instead of 8 s. Each call records its tokens and cost in `result.json` (`agent.usage` and `agent.cost_usd`).
 
-- **Re-assess within five minutes (estimate).** The skill is then read from the cache at $0.20 per million tokens, which saves about $0.03.
-- **Longer clips (estimate).** Input grows with the evidence and output with the number of findings. Scaled from this call, clip A with 42 findings would cost about $0.35.
+- **Re-assess within five minutes, with the skill unchanged (estimate).** The skill is then read from the cache at $0.20 per million tokens, which saves about $0.03. A re-assess after a rule edit pays the cache write again, because the cached text changed.
+- **Longer clips (estimate).** Input grows with the evidence and output with the number of findings. Scaled from this call, clip A would cost about $0.37: its evidence is 3.2 times larger and it has 42 findings, not 12.
 - **The estimate made before the run was close.** It was $0.10 to $0.20. The skill turned out to be 7,071 tokens, not the 5,500 guessed from its length.
 
 ## Trade-offs
 
 - **Verdicts in code, words from the model.** Each verdict traces to one rule and one number, and an LLM cannot invent a threshold. The cost is that the feedback reads less personal when the AI coach is off (D3).
-- **Three verdicts from an uncertainty interval.** The app says "too close to call" more often than a single-threshold app would: 6 of 12 checks on the common sample. The page names the biggest source of doubt for each one (D10).
+- **Three verdicts from an uncertainty interval.** The app says "too close to call" more often than a single-threshold app would: 4 of 12 checks on the common sample, and 2 more have no number in the book. The page names the biggest source of doubt for each one (D10).
 - **Two pose models.** The pose step takes about 60% longer (5.2 s against 3.2 s on the common sample), in exchange for a direct measure of where the points are unreliable (D7, D18).
 - **Bar drift from the bar's own start, not from mid-foot.** This cancels the constant offset that an angled camera adds. It cannot tell whether the lifter started over mid-foot, and the skill states that assumption (D12).
 - **App tolerances where the document gives no number.** Bar drift and heel rise use 0.15 foot lengths, about 4 cm. The page and the skill label both as the app's own tolerance, not the document's.
@@ -88,6 +88,6 @@ The call took 32 s, so the video took 40 s from upload to result instead of 8 s.
 - **On angled views, the bar's offset from mid-foot is unreliable.** On clip B it reads as behind mid-foot while the drift reads as forward. The page labels the offset as an estimate, and no verdict uses it.
 - **Small heel rises cannot be ruled out.** The measurement resolves about ±0.1 foot lengths, so rises under 0.15 foot lengths pass (D22).
 - **Knee position is measured but not judged.** The document gives no limit for it.
-- **The AI coach has run live once.** That call, on the common sample, is reviewed in [EVIDENCE.md](EVIDENCE.md). The review found three faults in meaning, now fixed in the coach's rules, which have not run live since. Its cost on longer clips is scaled from that call, not measured.
+- **The AI coach has run live once.** That call, on the common sample, is reviewed in [EVIDENCE.md](EVIDENCE.md). Its review found three faults in meaning, and a second review found the rules and draft texts behind them. All are fixed in the skill, which has not run live since. Its cost on longer clips is scaled from that call, not measured.
 - **The evidence check catches invented numbers and pages, not wrong meaning.** A wrong claim built from correct numbers passes it. That is why the live text was also reviewed.
 - **One lifter.** The pose model tracks one person. A second person in the frame can take the track.

@@ -18,11 +18,13 @@ Running log for the squat analysis build. Each entry says what was decided, what
 | 20:48–20:57 | Advisor review. Plate-distance correction (D25), AI coach fallback (D26), unknown-view handling (D29). Second commit. |
 | 20:57–21:02 | Fresh clone: install, downloads, tests, four uploads through the API (D28). |
 | 21:02–21:16 | Evidence images, README, BUILD_NOTE, AI_USAGE, EVIDENCE. Third commit. |
-| 21:16–21:25 | Advisor review. Skill-edit validation and a phone-style upload (D31). Final commit. |
+| 21:16–21:25 | Advisor review. Skill-edit validation and a phone-style upload (D31). Last commit of the build. |
 | 21:25–21:45 | You installed the Anthropic CLI and signed in. |
 | 21:45–21:49 | Sign-in checked with a free call. One live AI coach call on the common sample. Cache-read price fixed (D32). |
 | 21:49–22:19 | Wording review in the background: three reviewers and three skeptics. Meanwhile: output cap, sign-in messages, cost in the docs. |
-| 22:19–22:30 | Coach rules and the evidence sent to the coach fixed (D32). Commit. |
+| 22:19–22:25 | Coach rules and the evidence sent to the coach fixed (D32). Commit. |
+| 22:25–22:46 | The advisor was overloaded, so two read-only reviewers checked that commit in the background: one on the docs, one on the code and the coach rules. |
+| 22:46–22:54 | Each finding checked against the files. Coach rules, draft texts and sign-in errors fixed (D33). Docs corrected. Commit. |
 
 ## Brief checklist
 
@@ -75,6 +77,7 @@ Taken from assignment pages 2 and 3. Each item is ticked only with a pointer to 
 - **Considered:** letting the LLM read the measurements and decide the verdicts itself.
 - **Why:** verdicts that come from code are repeatable. They can be traced to one rule and one number, which is what "investigate an incorrect result" needs during the review. An LLM comparing numbers can drift between runs and can invent a threshold, which the brief forbids.
 - **Principle:** Boundary Discipline (the model's output is untrusted input and is validated at the boundary), Prove It Works.
+- **Amended (D32, D33):** the coach returns only text, so it cannot change a verdict. Nothing checks that its words agree with the verdict. The live run had one sentence that did not: a correction for a check the app could not assess.
 
 ### D4. MediaPipe Pose Landmarker (heavy) for body landmarks
 - **Chose:** MediaPipe Tasks `PoseLandmarker` with the heavy model, in video mode. Version 1.3.0 no longer ships the old `solutions.pose` API; I confirmed this by importing it.
@@ -244,7 +247,7 @@ Taken from assignment pages 2 and 3. Each item is ticked only with a pointer to 
 - **Run:** after the build you installed the Anthropic CLI and signed in with `ant auth login`. The Python SDK used the sign-in with no code change. The common sample was uploaded once with the coach on (job `747f01883f91`): one call, $0.133, 32 s. Every text passed the evidence check, and the verdicts and measurements matched the run without the coach.
 - **Price fix:** the cost formula charged $0.40 per million cache-read tokens. Opus 5.5 charges $0.20, which is 0.05 times its input price, per the Claude API reference and Anthropic's pricing page. This run read nothing from the cache, so its cost stands. A re-assess within five minutes would have been overstated. The test now pins the published prices.
 - **Output cap:** raised from 16,000 to 32,000 tokens. This call used 3,566 output tokens for 12 findings, thinking included, so a set of 10 or more reps could reach 16,000 and fall back to the skill's text. A higher cap costs nothing unless it is used.
-- **Wording review:** three read-only reviewers checked the coach's text, each on one lens: the numbers and the metric code, the cited book pages, and a lifter's reading. A skeptic for each lens tried to refute every report, and 6 of 25 were refuted. The numbers, ranges, verdicts and threshold sources held, and no sentence presented an app tolerance as the book's. Three faults stood:
+- **Wording review:** three read-only reviewers checked the coach's text, each on one lens: the numbers and the metric code, the cited book pages, and a lifter's reading. A skeptic for each lens tried to refute every report, and 6 of 25 were refuted. The numbers, ranges, verdicts and threshold sources held, and no sentence gave an app tolerance as a number from the book. Three faults stood:
   1. The summary said "your heels stayed down". The app saw no rise beyond its own 0.15 foot-length tolerance at the bottom, and it says it cannot rule out smaller rises.
   2. The filming advice promised that filming again would let the app find the shoulder. The shoulder was in the frame in all 236 frames. The plate hides it, and a side view cannot avoid that. The draft text gave this cause, and the coach dropped it.
   3. A next step gave a correction, "push your hips back", for the back angle at the bottom, which the app could not assess in either rep.
@@ -252,3 +255,13 @@ Taken from assignment pages 2 and 3. Each item is ticked only with a pointer to 
 - **Chose:** fix the source, not the text. Coach rules 2, 3, 5 and 6 in `skill/SKILL.md` now cover these cases. The evidence sent to the coach now includes each point's status (observed or estimated) and the bar's direction, and a test checks both. The automatic check could not have caught any of these faults, because it checks numbers and pages, not meaning.
 - **Not done:** the fixed rules have not been run live. That takes one more call, about $0.13.
 - **Principle:** Fix Root Causes (the coach was not told which points were estimated, and its rules let "cannot assess" read as a fault). Prove It Works (a live call and an independent check of its words, beyond tests with a fake client). Explain the Number (the cost was checked against the published price before it went into the build note).
+
+### D33. A second review: the drafts and the new rule still pushed false causes
+- **Review:** the advisor was overloaded, so two read-only reviewers checked commit 6622ea7. One compared every number in the docs with its source. One read the code, the tests and the coach's rules against the criteria. Each of the 15 findings was checked against the files before it was fixed.
+- **Rules:** rule 6 (D32) told the coach to keep the cause the draft text gives. But each check had one "cannot assess" draft, written for its usual cause, and the coach got it whatever the reason. On angled clip B, heels too close to call came with "We could not see your heels clearly. Keep both feet in frame", though both heels were observed. That also broke the rule's own last sentence. Rule 5 still asked for a fix for every "cannot assess", so the coach had to invent one for a shoulder the plate hides.
+- **Drafts:** the "meets" texts for bar drift and the back angle on the way up said "The bar stayed over your mid-foot" and "You held your back angle", the same overclaim as "your heels stayed down". The built-in summary said "4 checks met the standard" on the common sample, and all 4 were app tolerances.
+- **Code:** an `ant auth login` sign-in that has run out raises an SDK error that is not an API error. The page said "The AI coach failed unexpectedly" instead of how to fix it.
+- **Chose:** a check's feedback can now have a draft for one reason, used before the draft for the verdict. Bar drift, the back angle on the way up and heels have one for "too close to call", which names the doubt and the target instead of a tracking failure. Rule 6 takes the cause from the evidence and treats the draft's cause as the usual one only. Rule 5 says to name no fix when none exists. The "meets" texts name the app's tolerance, and the summary says "checks passed". Both sign-in errors are caught and named. The skill loader refuses a feedback key that is neither a verdict nor a reason, naming it. Three tests cover the new draft, the sign-in message and the key check, and the rules were rerun offline on all 13 stored tracks.
+- **Docs:** 10 corrections. The two that predate D32: the build note said 6 of 12 checks were too close to call on the common sample (4 were; 2 have no number in the book), and the README and D3 said the app rejects coach text that changes a verdict (no such check exists; see the D3 amendment).
+- **Not done:** the coach has not run live on the fixed skill (one call, about $0.13). Drafts for the other reasons (wrong view, untrackable rep) still name the usual cause; the coach is told to use the evidence instead.
+- **Principle:** Fix Root Causes (the drafts were chosen by verdict, when the cause depends on the reason). Prove It Works (each finding checked against the files, and the new texts against the stored tracks).

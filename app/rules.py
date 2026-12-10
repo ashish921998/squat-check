@@ -73,6 +73,8 @@ def _validate(skill):
             elif r["type"] != "none":
                 assert isinstance(r.get("value"), (int, float)), f"criterion '{cid}': rule value must be a number"
             assert r.get("basis") in ("document", "app_tolerance", "none"), f"criterion '{cid}': rule basis must be document, app_tolerance or none"
+            unknown = sorted(set(c["feedback"]) - {"meets", "does_not_meet", "cannot_assess", *REASON_GROUP})
+            assert not unknown, f"criterion '{cid}': feedback.{unknown[0]} is not a verdict or a reason the app gives"
             params = c["measure"].get("params") or {}
             for name, low in analysis.METRIC_PARAMS.get(c["measure"]["metric"], {}).items():
                 assert _number(params.get(name)) and params[name] >= low, f"criterion '{cid}': measure.params.{name} must be a number of at least {low}"
@@ -151,7 +153,7 @@ def assess(track, skill):
             meas = per[c["id"]]
             verdict, reason = decide(meas, c["rule"])
             frame = meas.get("frame") if meas.get("frame") is not None else rep["bottom"]
-            fb = c["feedback"].get(verdict) or c["feedback"].get("cannot_assess", "")
+            fb = c["feedback"].get(reason) or c["feedback"].get(verdict) or c["feedback"].get("cannot_assess", "")
             findings.append({
                 "rep": rep["index"], "criterion_id": c["id"], "title": c["title"], "question": c["question"],
                 "verdict": verdict,
@@ -185,7 +187,7 @@ def fallback_summary(result, skill):
     else:
         text = (f"We found {len(reps)} rep{'s' if len(reps) != 1 else ''}"
                 + (f" ({bad} could not be tracked reliably)" if bad else "")
-                + f". Across all reps, {counts['meets']} checks met the standard, {counts['does_not_meet']} did not, "
+                + f". Across all reps, {counts['meets']} checks passed, {counts['does_not_meet']} did not, "
                 f"and {counts['cannot_assess']} could not be assessed from this video.")
     if view["class"] == "not_side":
         text += " The video does not look like a side view, so the side-view checks were not taken."

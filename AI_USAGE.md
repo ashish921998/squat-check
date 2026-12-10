@@ -17,8 +17,9 @@ The user answered four questions when asked: Claude as the AI coach, local git c
 |---|---|---|
 | Rewrite the plate tracker after it lost the plate on the common sample | A background agent on Claude Opus | A rim-support snap keeps the template match centred on the plate. Usable bar frames on the common sample went from 57% to 100%. Thresholds were set from rim support measured on four clips (D24). |
 | Build the web page from a written spec | A background agent on Claude Sonnet | `app/static/index.html`, `app.js` and `app.css` |
-| Review the approach and the finished work | The advisor tool, a stronger reviewer model that sees the whole session | Four reviews: after reading the brief (18:55), while choosing the measurements (19:22), after the first commit (20:48), and after the docs commit (21:16) |
+| Review the approach and the finished work | The advisor tool, a stronger reviewer model that sees the whole session | Four reviews: after reading the brief (18:55), while choosing the measurements (19:22), after the first commit (20:48), and after the docs commit (21:16). A fifth, after the coach fixes (22:25), could not run because the advisor was overloaded. |
 | Check the live AI coach's wording against the evidence and the book | A workflow of three read-only reviewers on Claude Opus, each paired with a skeptic that tried to refute its reports | 25 reports, 6 refuted. Three faults and three smaller points stood, and were fixed at the source (D32). |
+| Review the commit that fixed the coach: every doc number against its source, and the code and coach rules for bugs | A workflow of two read-only reviewers on Claude Opus, run because the advisor was overloaded | 15 findings, each checked against the files and fixed (D33) |
 
 Codex was available but was not used.
 
@@ -35,7 +36,7 @@ The main agent checked each delegated result before keeping it.
   - the warning for a view that is not side-on
 - **Citations.** `scripts/verify_skill_citations.py` checks that each criterion's key phrase appears on its cited page of the reference. 0 citations fail.
 - **Measurements.** Checked on video frames, not only as numbers: a bar drift strip and a depth close-up are in [EVIDENCE.md](EVIDENCE.md).
-- **AI coach.** One live call on the common sample, then the wording review above. Every number, range and threshold source held. Three faults in meaning were fixed at the source.
+- **AI coach.** One live call on the common sample, then the wording review above. Every number, range and threshold source held. Three faults in meaning were fixed at the source. A second review of those fixes found the draft texts and one new rule still pushed false causes; those are fixed too (D33).
 - **Setup.** A fresh clone was installed from `requirements.txt`. The fetch scripts, the tests and an upload of all four clips through the API were then run in it.
 
 ## One meaningful mistake caught
@@ -67,6 +68,10 @@ Clip A now gets no verdicts. It still reports 7 possible reps instead of 5, whic
 | A skill edit that deleted or mistyped a measurement parameter gave "Unexpected server error" instead of naming the field. | Advisor review, then a live re-assess with the parameter deleted | The skill loader checks every parameter, the error model and the view limits (D31) |
 | The cost formula priced cache reads at $0.40 per million tokens. Opus 5.5 charges $0.20. | Checked against the Claude API reference and the live pricing page before writing down the measured cost | Fixed. The test now pins the published prices (D32) |
 | The AI coach's first live text promised that filming again would let the app find the shoulder, which the plate hides. It also said "your heels stayed down", and gave a correction for a back angle it could not assess. | The wording review above | New coach rules in `skill/SKILL.md`, and the coach now gets each point's status (D32) |
+| Coach rule 6, added in D32, told the coach to keep the cause in the draft text. Each check had one draft cause for every reason, so on an angled clip it asked for heels in frame that were observed. | The second review | Drafts for "too close to call", and rule 6 takes the cause from the evidence (D33) |
+| The "meets" texts for bar drift and the back angle on the way up, and the built-in summary, said the book's standard was met when the rule is the app's tolerance. | The second review | Reworded (D33) |
+| A run-out `ant auth login` sign-in showed "The AI coach failed unexpectedly". | The second review, then the SDK's error classes | Caught and named, with a test (D33) |
+| The build note said 6 of 12 checks were too close to call on the common sample; 4 were. The README said the app rejects coach text that changes a verdict; no such check exists. | The second review | Corrected (D33) |
 
 ## What to understand before the demo
 

@@ -232,6 +232,7 @@ def test_a_camera_angle_that_cannot_be_checked_is_not_assumed_side_on(tmp_path, 
     ("value: [35, 55]", "value: 45", "'between' needs"),
     ("metric: bar_drift", "metric: bar_drfit", "bar_drfit"),
     ("observed_point: 0.02", "observed_point: two percent", "observed_point"),
+    ("      too_close_to_call: >-\n        The bar's", "      too_close_to_cal: >-\n        The bar's", "feedback.too_close_to_cal is not"),
 ])
 def test_a_skill_edit_that_cannot_work_is_refused_with_the_field_named(tmp_path, old, new, named):
     text = (rules.SKILL_DIR / "criteria.yaml").read_text()
@@ -240,3 +241,23 @@ def test_a_skill_edit_that_cannot_work_is_refused_with_the_field_named(tmp_path,
     (tmp_path / "criteria.yaml").write_text(text.replace(old, new))
     with pytest.raises(rules.SkillError, match=named):
         rules.load_skill(tmp_path)
+
+
+def test_a_sign_in_that_ran_out_keeps_the_analysis_and_says_how_to_fix_it(tmp_path, monkeypatch):
+    (tmp_path / "track.json").write_text(FIXTURE.read_text())
+
+    def stream(**kw):
+        raise agent.anthropic.WorkloadIdentityError("invalid_grant")
+    monkeypatch.setattr(agent.anthropic, "Anthropic", lambda: SimpleNamespace(messages=SimpleNamespace(stream=stream)))
+    pipeline.assess(tmp_path)
+    r = json.loads((tmp_path / "result.json").read_text())
+    assert "ant auth login" in r["agent"]["error"] and r["summary"]["text_source"] == "skill"
+    assert r["counts"] == {"meets": 4, "does_not_meet": 2, "cannot_assess": 6}
+
+
+def test_a_check_too_close_to_call_does_not_blame_the_tracking(tmp_path):
+    def loosen(c):
+        c["bar_over_midfoot"]["rule"]["value"] = 0.25     # both reps become too close to call (README example)
+    f = finding(rules.assess(json.loads(FIXTURE.read_text()), edited_skill(tmp_path, loosen)), 1, "bar_over_midfoot")
+    assert f["reason"]["code"] == "too_close_to_call"
+    assert "too close" in f["feedback"] and "could not follow the bar" not in f["feedback"]

@@ -69,13 +69,13 @@ Open http://127.0.0.1:8000 and drop a video on the page.
 
 ## The AI coach, and what happens without it
 
-The verdicts never come from the AI coach. Code computes them from the measurements and the rules in the skill ([decisions.md](decisions.md), D3). The AI coach (Claude Opus 5.5) rewrites the summary, the explanations and the feedback in plain words. The app rejects any rewrite that changes a verdict, or that cites a number, criterion or page that is not in its inputs.
+The verdicts never come from the AI coach. Code computes them from the measurements and the rules in the skill ([decisions.md](decisions.md), D3). The AI coach (Claude Opus 5.5) rewrites the summary, the explanations and the feedback in plain words. The coach returns only text, so it cannot change a verdict. The app rejects any text that cites a number or page that is not in that finding's inputs, or that answers a finding the app did not make. It does not check what the words mean, so a sentence built from correct numbers can still mislead ([decisions.md](decisions.md), D32).
 
 Without credentials, or when the AI coach fails, the page shows the skill's own text and labels it "Built-in text from the skill file". The verdicts and measurements are the same either way.
 
 ## Change a rule
 
-1. Edit [`skill/criteria.yaml`](skill/criteria.yaml). Each criterion lists its source pages and key phrases, whether a side view can assess it, how it is measured, its rule, and its feedback text. A rule's `basis` says whether its value comes from the document or is the app's own tolerance.
+1. Edit [`skill/criteria.yaml`](skill/criteria.yaml). Each criterion lists its source pages and key phrases, whether a side view can assess it, how it is measured, its rule, and its feedback text for each verdict. A feedback text can also be keyed by a reason, such as `too_close_to_call`, and is then used in place of the verdict's. A rule's `basis` says whether its value comes from the document or is the app's own tolerance.
 2. On a result page, select **Re-assess with the current skill**. The app reuses the cached tracking, so the video is not processed again. The page shows the skill version and hash that it used.
 
 For example, on the common sample, change the `rule.value` of `bar_over_midfoot` from `0.15` to `0.25`. Both reps change from "does not meet" to "cannot assess: too close to call". At `0.30`, rep 1 meets and rep 2 stays too close to call.

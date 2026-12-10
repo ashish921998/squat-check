@@ -140,8 +140,8 @@ criteria:
         tolerance.
     feedback:
       meets: >-
-        The bar stayed over your mid-foot. Keep this path as the weight goes up; heavier weights
-        tolerate less drift (p.11).
+        The bar's drift stayed within the app's tolerance. Keep this path as the weight goes up;
+        heavier weights tolerate less drift (p.11).
       does_not_meet: >-
         The bar drifted away from mid-foot. Keep it over the middle of your foot all the way down
         and up (pp.8, 11). With light weights some forward position is normal (p.8), so this
@@ -149,6 +149,9 @@ criteria:
       cannot_assess: >-
         We could not follow the bar well enough. Keep the end of the bar and its plate inside the
         frame for the whole set, filmed from the side.
+      too_close_to_call: >-
+        The bar's drift was too close to the app's tolerance to call either way. Keep the bar over
+        the middle of your foot all the way down and up (pp.8, 11).
 
   - id: back_angle_bottom
     title: Back angle at the bottom
@@ -222,7 +225,9 @@ criteria:
         The document says the back angle on the way up is critical and warns against flopping
         forward (p.32), but gives no number. 10 degrees is the app's tolerance.
     feedback:
-      meets: You held your back angle out of the bottom. Keep driving your hips straight up (pp.23, 32).
+      meets: >-
+        Your back angle changed by less than the app's tolerance out of the bottom. Keep driving your
+        hips straight up (pp.23, 32).
       does_not_meet: >-
         Your chest fell forward as you came up. Drive your hips straight up, not forward, and keep
         the back angle you had at the bottom (pp.23, 32). Keeping your eyes on a spot on the floor
@@ -230,6 +235,9 @@ criteria:
       cannot_assess: >-
         We could not follow your hips and the bar well enough on the way up. Keep the whole body
         and the bar's plate in frame, filmed from the side.
+      too_close_to_call: >-
+        The change in your back angle was too close to the app's tolerance to call either way. Drive
+        your hips straight up and keep the back angle you had at the bottom (pp.23, 32).
 
   - id: heels_down
     title: Heels down
@@ -274,6 +282,9 @@ criteria:
         Your heels came up. Keep your feet flat and your weight balanced over mid-foot (pp.22, 32);
         sitting back with the hips, rather than pushing the knees forward, keeps the heels down.
       cannot_assess: We could not see your heels clearly. Keep both feet in frame, filmed from the side.
+      too_close_to_call: >-
+        Any heel rise was too close to the app's tolerance to call either way. Keep your feet flat
+        and your weight balanced over mid-foot (pp.22, 32).
 
   - id: knee_position
     title: Knees at the bottom

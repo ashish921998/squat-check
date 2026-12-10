@@ -126,6 +126,9 @@ def explain(result, skill):
             raise
         report["error"] = "No Anthropic credentials are configured (sign in with ant auth login, or set ANTHROPIC_API_KEY), so the skill's own text is shown."
         return None, {}, report
+    except (anthropic.CredentialsError, anthropic.WorkloadIdentityError):   # an ant auth login sign-in that ran out or was refused
+        report["error"] = "The Anthropic sign-in could not be used, so the skill's own text is shown. If it has run out, sign in again with ant auth login."
+        return None, {}, report
     except anthropic.AuthenticationError:
         report["error"] = "The Anthropic sign-in or API key was rejected, so the skill's own text is shown."
         return None, {}, report

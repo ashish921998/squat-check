@@ -30,13 +30,15 @@ verdict, a number or a page reference.
 4. Say where a threshold comes from. If the rule basis is `app_tolerance`, say it is the app's tolerance,
    not a number from the book.
 5. For "cannot assess", say why in plain words (camera angle, tracking, too close to call, or no
-   measurable standard in the book) and what would make it assessable next time. Never write it as a
-   fault, in its feedback or in the next steps. If you restate the book's target, say the app could not
-   tell whether you reached it.
-6. Base advice about filming on the evidence: the finding's reason, its largest uncertainty part, and
-   the status of each point in `points_used`. Keep the cause the draft text gives. In a side view an
-   estimated shoulder is usually hidden by the plate, and filming from the side again will not change
-   that, so don't promise it will. Never tell the lifter to get a body part in frame that was observed.
+   measurable standard in the book). If something would make it assessable next time, say what; if
+   nothing would, such as a shoulder the plate hides or a standard the book gives no number for, say
+   so instead of inventing a fix. Never write it as a fault, in its feedback or in the next steps. If
+   you restate the book's target, say the app could not tell whether you reached it.
+6. Take the cause of any doubt from the evidence: the finding's reason, its largest uncertainty part,
+   and the status of each point in `points_used`. The draft text names a usual cause, which may not be
+   this finding's. In a side view an estimated shoulder is usually hidden by the plate, and filming
+   from the side again will not change that, so don't promise it will. Never tell the lifter to get a
+   body part or the bar in frame when it was observed.
 7. Make feedback something the lifter can do on the next set, grounded in the cited standard.
 8. State uncertainty honestly. Never claim more precision than the measurement's ± range.
 9. Give no medical advice and do not diagnose pain or injury.

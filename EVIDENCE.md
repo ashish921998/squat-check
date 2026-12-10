@@ -81,6 +81,8 @@ The summary on the page, labelled "Built-in text from the skill file" because th
 
 > We found 2 reps. Across all reps, 4 checks met the standard, 2 did not, and 6 could not be assessed from this video.
 
+This is the text as recorded. Since D33 the built-in summary says "checks passed", because these four checks use the app's own tolerances, not a number from the book. The verdicts and measurements are unchanged.
+
 "What to do next" lists bar over mid-foot first, then depth, then the back angle at the bottom, each with its pages.
 
 | Criterion | Rep 1 (bottom 2.13 s) | Rep 2 (bottom 6.27 s) |
@@ -106,7 +108,7 @@ Rep 1, bar over mid-foot, which does not meet the app's tolerance:
 
 > The bar moved 0.22 foot lengths ± 0.06 forward or back from where it started. Even at the low end of the range, 0.16 foot lengths, that is more than 0.15 foot lengths. The 0.15 limit is the app's tolerance; the book gives no number, but says less drift is tolerable as the weight rises (p.11).
 
-**An independent check of the wording.** Three read-only reviewers checked this text against the evidence, the metric code and the cited book pages. Each used one lens: the numbers, the pages, and a lifter's reading. A skeptic for each lens tried to refute every report, and 6 of the 25 reports were refuted. The numbers, ranges, verdicts and threshold sources all held, and no sentence presented an app tolerance as the book's. Three faults in meaning stood:
+**An independent check of the wording.** Three read-only reviewers checked this text against the evidence, the metric code and the cited book pages. Each used one lens: the numbers, the pages, and a lifter's reading. A skeptic for each lens tried to refute every report, and 6 of the 25 reports were refuted. The numbers, ranges, verdicts and threshold sources all held, and no sentence gave an app tolerance as a number from the book. Three faults in meaning stood:
 
 | Coach text | Fault | Fix (D32) |
 |---|---|---|
@@ -114,7 +116,9 @@ Rep 1, bar over mid-foot, which does not meet the app's tolerance:
 | "Keep your whole upper body in frame and well lit so the app can locate your shoulder" (rep 1), and the same promise in the next steps | The shoulder was in the frame in all 236 frames. The plate hides it, and filming from the side again cannot change that. The draft text gave this cause, and the coach dropped it. | Coach rule 6, and the coach now gets each point's status |
 | "At the bottom, push your hips back so your back inclines at about 45 degrees" (next steps) | A correction for the back angle at the bottom, which the app could not assess in either rep | Coach rule 5: "cannot assess" is never written as a fault |
 
-Smaller points also stood. "(p.32)" was attached to "feet flat" and "heels down", which are on p.22 and p.24. "Your shoulder and hip" was named as the doubt, when nearly all of it is the shoulder. The bar's direction (forward) was left out, because the coach was not sent it. The fixed rules have not been run live yet.
+Smaller points also stood. "(p.32)" was attached to "feet flat" and "heels down", which are on p.22 and p.24. "Your shoulder and hip" was named as the doubt, when nearly all of it is the shoulder. The bar's direction (forward) was left out, because the coach was not sent it. The reviewers split on one more, calling the depth angle "how far your hip sat below the top of your kneecap", and it is left as is.
+
+A second review, of these fixes, found that the draft texts still gave each check one cause for every reason a check fails, and the new coach rule told the coach to keep it. On an angled clip that meant asking for heels in frame that were observed. Both are fixed (D33). The fixed rules and texts have not been run live yet.
 
 ## 2. Clip A: a difficult real-world set
 
