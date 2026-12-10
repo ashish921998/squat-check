@@ -28,6 +28,7 @@ UNCERTAINTY_LABEL = {
     "kneecap_estimate": "the top of the kneecap is estimated from the knee joint",
     "camera_angle": "the camera is not exactly side-on",
     "bar_tracking": "how precisely the bar is located",
+    "plate_nearer": "how much nearer the camera the plate is than your feet",
 }
 UNIT = {"deg": "°", "foot": " foot lengths"}
 

@@ -119,11 +119,17 @@ criteria:
       unit: foot
       description: >-
         Largest horizontal movement of the bar (plate centre) away from where it was at the
-        start of the rep, in foot lengths. The offset from mid-foot at the bottom is also shown,
-        as an estimate only, because camera angle shifts it.
+        start of the rep, in foot lengths. The plate is nearer the camera than the feet, so it
+        looks bigger and its movement is scaled down by that factor, found from the plate's size
+        against the thigh's. The offset from mid-foot at the bottom is also shown, as an estimate
+        only, because the camera's angle and distance shift it.
       assumption: >-
         The lifter starts each rep balanced, with the bar over mid-foot. Measuring drift from
-        that start cancels the constant offset a slightly angled camera adds.
+        that start cancels the constant offset a slightly angled camera adds. The plate is a
+        standard 450 mm plate, and the lifter's thigh (hip joint to knee joint) is 400 to 460 mm.
+        A twist of the bar about the vertical moves the near plate too; the app cannot tell that
+        apart from drift.
+      params: {plate_diameter_mm: 450, thigh_mm: 430, thigh_mm_spread: 30}
     rule:
       type: at_most
       value: 0.15

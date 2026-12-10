@@ -46,6 +46,7 @@ const COMPONENT_LABEL = {
   kneecap_estimate: "Top of kneecap estimated from the knee joint",
   camera_angle: "Camera not exactly side-on",
   bar_tracking: "How precisely the bar is located",
+  plate_nearer: "How much nearer the camera the plate is than your feet",
 };
 const POINT_LABEL = { hip: "Hip", knee: "Knee", ankle: "Ankle", heel: "Heel", toe: "Toe", shoulder: "Shoulder", bar: "Bar" };
 const FOOT_NOTE = "A foot length is the length of your own foot, used as a ruler so camera distance doesn’t matter.";

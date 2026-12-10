@@ -225,17 +225,26 @@ def m_bar_drift(track, rep, em, params, psi):
     x0 = float(np.median(track.bar[head, 0]))
     dx = track.bar[frames, 0] - x0
     i = int(np.argmax(np.abs(dx)))
-    drift = abs(dx[i]) / track.foot
     direction = "forward" if track.facing * dx[i] > 0 else "backward"
     travel = float(np.ptp(track.bar[frames, 1]))
     r = float(np.nanmedian(track.bar[:, 2]))
-    comps = {"bar_tracking": math.sqrt(2) * em["bar_centre"] * r / track.foot,
-             "camera_tilt": travel * math.tan(math.radians(em["camera_roll_deg"])) / track.foot}
+    # The plate is nearer the camera than the feet, so its movement looks bigger than the same movement
+    # at the feet (by about 1.28x on the common sample). The plate's size against the thigh's gives that
+    # factor, given a standard plate and a thigh-length range; the range becomes an uncertainty term.
+    mag = 2 * r / track.thigh / params["plate_diameter_mm"]
+    lo = max(1.0, mag * (params["thigh_mm"] - params["thigh_mm_spread"]))
+    hi = max(1.0, mag * (params["thigh_mm"] + params["thigh_mm_spread"]))
+    m = (lo + hi) / 2
+    seen = abs(dx[i]) / track.foot
+    drift = seen / m
+    comps = {"bar_tracking": math.sqrt(2) * em["bar_centre"] * r / track.foot / m,
+             "camera_tilt": travel * math.tan(math.radians(em["camera_roll_deg"])) / track.foot / m,
+             "plate_nearer": seen * (1 / lo - 1 / hi) / 2}
     # horizontal distances in foot lengths need no camera-angle term: an angled camera shortens both equally
-    extra = {"direction": direction, "bar_frames_used": len(frames)}
+    extra = {"direction": direction, "bar_frames_used": len(frames), "plate_magnification": round(m, 2)}
     if track.S["heel"][b] != "m" and track.S["toe"][b] != "m" and _bar_ok(track, b):
         mid = (track.P["heel"][b, 0] + track.P["toe"][b, 0]) / 2
-        extra["offset_from_midfoot_at_bottom"] = round(track.facing * (track.bar[b, 0] - mid) / track.foot, 3)
+        extra["offset_from_midfoot_at_bottom"] = round(track.facing * (track.bar[b, 0] - mid) / track.foot / m, 3)
     res = _result(drift, "foot", frames[i], comps, [{"point": "bar", "status": STATUS[track.bar_st[frames[i]]]}], extra)
     return res
 

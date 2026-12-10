@@ -4,6 +4,7 @@ Job files live in data/jobs/<id>/: job.json (status), input.*, norm.mp4, track.j
 result.json. Re-assess starts from track.json, so a skill edit never re-runs the video.
 """
 import json
+import logging
 import math
 import os
 import time
@@ -14,16 +15,28 @@ from pathlib import Path
 from app import agent, render, rules, video, vision
 
 DATA = Path(os.environ.get("SQUAT_DATA_DIR", Path(__file__).resolve().parent.parent / "data")) / "jobs"
+log = logging.getLogger(__name__)
 MIN_PERSON_FRAC = 0.5   # share of frames with a pose; below it there is too little to analyse (A: 0.90, rear-view C: 0.81)
 STAGES = {"queued": "Waiting to start", "normalising": "Checking the video", "tracking": "Finding body points and the bar",
           "rendering": "Drawing the annotated video", "assessing": "Checking each rep against the standard",
           "explaining": "Writing your feedback", "done": "Done", "failed": "Failed"}
 
 
+def _json_safe(obj):
+    """NaN and infinity become null ("not computed"), so every served file is valid JSON."""
+    if isinstance(obj, float):
+        return obj if math.isfinite(obj) else None
+    if isinstance(obj, dict):
+        return {k: _json_safe(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_json_safe(v) for v in obj]
+    return obj
+
+
 def _write_json(path, data, allow_nan=False):
-    """Atomic write. Only track.json (internal arrays) may hold NaN; anything served must be valid JSON."""
+    """Atomic write. Only track.json (internal arrays) keeps NaN."""
     tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(data, allow_nan=allow_nan))
+    tmp.write_text(json.dumps(data if allow_nan else _json_safe(data), allow_nan=allow_nan))
     tmp.replace(path)
 
 
@@ -68,7 +81,13 @@ def assess(d, skill=None, on_explain=None):
     t1 = time.time()
     if on_explain:
         on_explain()
-    agent_summary, texts, report = agent.explain(result, skill) if result["findings"] else (None, {}, {"used": False, "error": None, "rejected": []})
+    agent_summary, texts, report = None, {}, {"used": False, "error": None, "rejected": []}
+    if result["findings"]:
+        try:
+            agent_summary, texts, report = agent.explain(result, skill)
+        except Exception:   # the wording layer is optional: its failure must not lose the analysis
+            log.exception("agent.explain failed")
+            report["error"] = "The AI coach failed unexpectedly, so the skill's own text is shown."
     for f in result["findings"]:
         t = texts.get((f["rep"], f["criterion_id"]))
         if t:

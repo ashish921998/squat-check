@@ -1,12 +1,13 @@
 import json
 import shutil
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
 import yaml
 
-from app import agent, analysis, rules
+from app import agent, analysis, pipeline, rules
 
 FIXTURE = Path(__file__).parent / "fixtures" / "common_track.json"   # tracking cached from the common sample
 
@@ -145,3 +146,75 @@ def test_agent_text_may_only_use_numbers_and_pages_from_its_finding():
     assert agent.check_text("Your hip was 9.5° low.", allowed, pages)
     assert agent.check_text("See p.32 for hip drive.", allowed, pages)
     assert agent.check_text("Pages pp.2, 15 explain depth.", allowed, pages) == []
+
+
+def fake_claude(monkeypatch, reply):
+    """Stands in for anthropic.Anthropic: records the request, returns `reply` as the model's JSON text."""
+    calls = []
+    msg = SimpleNamespace(
+        stop_reason="end_turn",
+        usage=SimpleNamespace(input_tokens=1000, output_tokens=500, cache_read_input_tokens=0, cache_creation_input_tokens=800),
+        content=[SimpleNamespace(type="thinking", thinking="..."), SimpleNamespace(type="text", text=json.dumps(reply))])
+
+    class Stream:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def get_final_message(self):
+            return msg
+
+    def stream(**kw):
+        calls.append(kw)
+        return Stream()
+    monkeypatch.setattr(agent.anthropic, "Anthropic", lambda: SimpleNamespace(messages=SimpleNamespace(stream=stream)))
+    return calls
+
+
+def test_agent_words_replace_the_skill_text_only_where_they_pass_the_evidence_check(tmp_path, monkeypatch):
+    (tmp_path / "track.json").write_text(FIXTURE.read_text())
+    calls = fake_claude(monkeypatch, {
+        "summary": "We found 2 reps. Your bar moved forward of mid-foot (pp.8, 11).",
+        "next_steps": ["Keep the bar over the middle of your foot (p.11)."],
+        "findings": [
+            {"rep": 1, "criterion_id": "depth", "feedback": "Sink a little deeper (p.15).",
+             "explanation": "Your hip ended +6.8° ± 13.1° from the kneecap line, too close to call."},
+            {"rep": 1, "criterion_id": "bar_over_midfoot", "feedback": "Keep it over mid-foot (p.11).",
+             "explanation": "The bar moved 9.9 cm forward."},          # a number that is not in the evidence
+        ]})
+    pipeline.assess(tmp_path)
+    r = json.loads((tmp_path / "result.json").read_text())
+
+    assert finding(r, 1, "depth")["text_source"] == "agent"
+    assert finding(r, 1, "bar_over_midfoot")["text_source"] == "skill"
+    assert r["summary"]["text_source"] == "agent"
+    rejected = {(x["rep"], x["criterion_id"]) for x in r["agent"]["rejected"]}
+    assert (1, "bar_over_midfoot") in rejected and (2, "depth") in rejected    # invented number; left out
+    assert r["agent"]["cost_usd"] == round((1000 * 4 + 500 * 20 + 800 * 5) / 1e6, 4)
+    req = calls[0]
+    assert req["model"] == "claude-opus-5-5" and req["output_config"]["format"]["type"] == "json_schema"
+    assert req["system"][0]["cache_control"] == {"type": "ephemeral"}
+
+
+def test_an_agent_crash_keeps_the_analysis_with_the_skill_text(tmp_path, monkeypatch):
+    (tmp_path / "track.json").write_text(FIXTURE.read_text())
+
+    def boom(result, skill):
+        raise RuntimeError("unexpected SDK change")
+    monkeypatch.setattr(agent, "explain", boom)
+    pipeline.assess(tmp_path)
+    r = json.loads((tmp_path / "result.json").read_text())
+    assert r["summary"]["text_source"] == "skill" and r["agent"]["error"] and len(r["findings"]) == 12
+
+
+def test_a_camera_angle_that_cannot_be_checked_is_not_assumed_side_on(tmp_path, monkeypatch):
+    t = json.loads(FIXTURE.read_text())
+    t["checks"]["hip_sep_ratio"] = float("nan")
+    (tmp_path / "track.json").write_text(json.dumps(t))
+    monkeypatch.setattr(agent, "explain", lambda result, skill: (None, {}, {"used": False, "error": None, "rejected": []}))
+    pipeline.assess(tmp_path)
+    r = json.loads((tmp_path / "result.json").read_text(), parse_constant=lambda c: pytest.fail(f"{c} in served JSON"))
+    assert r["view"] == {"yaw_deg": None, "class": "unknown"}
+    assert {f["reason"]["code"] for f in r["findings"]} == {"wrong_view"}
