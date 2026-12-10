@@ -260,4 +260,11 @@ def test_a_check_too_close_to_call_does_not_blame_the_tracking(tmp_path):
         c["bar_over_midfoot"]["rule"]["value"] = 0.25     # both reps become too close to call (README example)
     f = finding(rules.assess(json.loads(FIXTURE.read_text()), edited_skill(tmp_path, loosen)), 1, "bar_over_midfoot")
     assert f["reason"]["code"] == "too_close_to_call"
-    assert "too close" in f["feedback"] and "could not follow the bar" not in f["feedback"]
+    assert "too close" in f["feedback"] and "from this video" not in f["feedback"]
+
+
+def test_every_page_the_skills_own_text_cites_is_a_source_of_that_check():
+    for c in rules.load_skill()["criteria"]:
+        texts = {**c["feedback"], "rule.note": c["rule"].get("note") or ""}
+        for key, text in texts.items():
+            assert agent._pages(text) <= {s["page"] for s in c["source"]}, (c["id"], key)

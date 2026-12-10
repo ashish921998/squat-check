@@ -1,6 +1,6 @@
 # Build note
 
-Squat check takes a side-view squat video, tracks the body and the bar, and checks each rep against rules taken from the reference chapter. Code computes every verdict. An optional AI coach only rewrites the words. Decision numbers (D1 to D33) refer to [decisions.md](decisions.md).
+Squat check takes a side-view squat video, tracks the body and the bar, and checks each rep against rules taken from the reference chapter. Code computes every verdict. An optional AI coach only rewrites the words. Decision numbers (D1 to D34) refer to [decisions.md](decisions.md).
 
 ## Architecture
 
@@ -36,7 +36,7 @@ Page (app/static)  ── upload with progress ──►  FastAPI (app/main.py)
 
 ## Time
 
-The time box was 4 to 6 hours. Measured from the session clock (see the time log in [decisions.md](decisions.md)), the build took **about 2 h 40 min**: from about 18:45 to 21:25 IST. After you signed in, the live AI coach run, two reviews and the fixes took about 1 h 09 min more, from 21:45 to 22:54. Between about 19:55 and 20:33, two background agents worked alongside the main session (see [AI_USAGE.md](AI_USAGE.md)), so the agent time is longer than the clock time.
+The time box was 4 to 6 hours. Measured from the session clock (see the time log in [decisions.md](decisions.md)), the build took **about 2 h 40 min**: from about 18:45 to 21:25 IST. After you signed in, the live AI coach run, two reviews and the fixes took about 1 h 16 min more, from 21:45 to 23:01. Between 19:58 and 20:33, two background agents worked alongside the main session (see [AI_USAGE.md](AI_USAGE.md)), so the agent time is longer than the clock time.
 
 ## Cost
 

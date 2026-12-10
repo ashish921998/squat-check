@@ -25,6 +25,8 @@ Running log for the squat analysis build. Each entry says what was decided, what
 | 22:19–22:25 | Coach rules and the evidence sent to the coach fixed (D32). Commit. |
 | 22:25–22:46 | The advisor was overloaded, so two read-only reviewers checked that commit in the background: one on the docs, one on the code and the coach rules. |
 | 22:46–22:54 | Each finding checked against the files. Coach rules, draft texts and sign-in errors fixed (D33). Docs corrected. Commit. |
+| 22:55–23:00 | App restarted on the new code. Advisor review of that commit: four gaps (D34). |
+| 23:00–23:01 | General drafts made cause-neutral, a page test, doc fixes (D34). Commit. |
 
 ## Brief checklist
 
@@ -263,5 +265,13 @@ Taken from assignment pages 2 and 3. Each item is ticked only with a pointer to 
 - **Code:** an `ant auth login` sign-in that has run out raises an SDK error that is not an API error. The page said "The AI coach failed unexpectedly" instead of how to fix it.
 - **Chose:** a check's feedback can now have a draft for one reason, used before the draft for the verdict. Bar drift, the back angle on the way up and heels have one for "too close to call", which names the doubt and the target instead of a tracking failure. Rule 6 takes the cause from the evidence and treats the draft's cause as the usual one only. Rule 5 says to name no fix when none exists. The "meets" texts name the app's tolerance, and the summary says "checks passed". Both sign-in errors are caught and named. The skill loader refuses a feedback key that is neither a verdict nor a reason, naming it. Three tests cover the new draft, the sign-in message and the key check, and the rules were rerun offline on all 13 stored tracks.
 - **Docs:** 10 corrections. The two that predate D32: the build note said 6 of 12 checks were too close to call on the common sample (4 were; 2 have no number in the book), and the README and D3 said the app rejects coach text that changes a verdict (no such check exists; see the D3 amendment).
-- **Not done:** the coach has not run live on the fixed skill (one call, about $0.13). Drafts for the other reasons (wrong view, untrackable rep) still name the usual cause; the coach is told to use the evidence instead.
+- **Not done:** the coach has not run live on the fixed skill (one call, about $0.13). Drafts for the other reasons (wrong view, untrackable rep) still named the usual cause. D34 fixes that.
 - **Principle:** Fix Root Causes (the drafts were chosen by verdict, when the cause depends on the reason). Prove It Works (each finding checked against the files, and the new texts against the stored tracks).
+
+### D34. General "cannot assess" drafts name no cause
+- **Found:** the advisor reviewed f460ae9 and found D33 incomplete. On clip C, the required unsuitable video filmed from behind, "What to do next" still said "We could not measure your back angle reliably, usually because the plate hides your shoulder". The heel and bar drafts blamed tracking on a wrong view. D33 had left those drafts as they were. The advisor also found a doc line D33 missed, a time with no source in this log, and that the coach could put a check with no standard in the next steps.
+- **Considered:** a draft per reason for every check, using the D33 mechanism. That is five near-identical texts per reason, each naming a cause the explanation already gives.
+- **Chose:** the general draft of each check names no cause ("We could not measure ... from this video"), and keeps the fix and the book's target. The explanation, built in code from the reason, says why. The shoulder cause moves to a "too close to call" draft for the back angle at the bottom, where it is usually true. Coach rule 5 now leaves checks with no standard out of the next steps. A test checks that every page the skill's own texts cite is a source of that check, as the evidence check does for the coach.
+- **Checked:** 38 tests pass, the citation check passes, and the rules run offline on all 13 stored tracks. Clip C's next steps now name no false cause. The running app reads the skill from disk, so it serves the new drafts without a restart.
+- **Not done:** the coach has not run live on the fixed skill. Estimated from the measured call: about $0.14 for the common sample and about $0.19 for angled clip B, where the D33 drafts apply.
+- **Principle:** Fix Root Causes (the drafts named one reason's cause, so neutral drafts fix every reason at once, where a draft per reason would patch each). Encode Lessons in Structure (the page test).

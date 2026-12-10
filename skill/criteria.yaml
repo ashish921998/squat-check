@@ -147,8 +147,8 @@ criteria:
         and up (pp.8, 11). With light weights some forward position is normal (p.8), so this
         matters more as the load rises.
       cannot_assess: >-
-        We could not follow the bar well enough. Keep the end of the bar and its plate inside the
-        frame for the whole set, filmed from the side.
+        We could not measure the bar's path from this video. Keep the end of the bar and its plate
+        inside the frame for the whole set, filmed from the side.
       too_close_to_call: >-
         The bar's drift was too close to the app's tolerance to call either way. Keep the bar over
         the middle of your foot all the way down and up (pp.8, 11).
@@ -185,8 +185,12 @@ criteria:
         and the back inclined at about 45 degrees so the bar sits over mid-foot. A more upright
         back usually means the hips are not back far enough.
       cannot_assess: >-
-        We could not measure your back angle reliably, usually because the plate hides your
-        shoulder. The document's bottom position has the back at about 45 degrees (p.22).
+        We could not measure your back angle at the bottom from this video. The document's bottom
+        position has the back at about 45 degrees (p.22).
+      too_close_to_call: >-
+        We could not tell whether your back angle at the bottom was inside the app's range. The
+        measurement is too uncertain, usually because the plate hides your shoulder in a side view.
+        The document's bottom position has the back at about 45 degrees (p.22).
 
   - id: back_angle_drive
     title: Back angle on the way up
@@ -233,8 +237,8 @@ criteria:
         the back angle you had at the bottom (pp.23, 32). Keeping your eyes on a spot on the floor
         a few feet ahead helps (p.24).
       cannot_assess: >-
-        We could not follow your hips and the bar well enough on the way up. Keep the whole body
-        and the bar's plate in frame, filmed from the side.
+        We could not measure your back angle on the way up from this video. Keep the whole body and
+        the bar's plate in frame, filmed from the side.
       too_close_to_call: >-
         The change in your back angle was too close to the app's tolerance to call either way. Drive
         your hips straight up and keep the back angle you had at the bottom (pp.23, 32).
@@ -281,7 +285,7 @@ criteria:
       does_not_meet: >-
         Your heels came up. Keep your feet flat and your weight balanced over mid-foot (pp.22, 32);
         sitting back with the hips, rather than pushing the knees forward, keeps the heels down.
-      cannot_assess: We could not see your heels clearly. Keep both feet in frame, filmed from the side.
+      cannot_assess: We could not measure your heels from this video. Keep both feet in frame, filmed from the side.
       too_close_to_call: >-
         Any heel rise was too close to the app's tolerance to call either way. Keep your feet flat
         and your weight balanced over mid-foot (pp.22, 32).

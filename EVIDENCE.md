@@ -118,7 +118,7 @@ Rep 1, bar over mid-foot, which does not meet the app's tolerance:
 
 Smaller points also stood. "(p.32)" was attached to "feet flat" and "heels down", which are on p.22 and p.24. "Your shoulder and hip" was named as the doubt, when nearly all of it is the shoulder. The bar's direction (forward) was left out, because the coach was not sent it. The reviewers split on one more, calling the depth angle "how far your hip sat below the top of your kneecap", and it is left as is.
 
-A second review, of these fixes, found that the draft texts still gave each check one cause for every reason a check fails, and the new coach rule told the coach to keep it. On an angled clip that meant asking for heels in frame that were observed. Both are fixed (D33). The fixed rules and texts have not been run live yet.
+A second review, of these fixes, found that the draft texts still gave each check one cause for every reason a check fails, and the new coach rule told the coach to keep it. On an angled clip that meant asking for heels in frame that were observed. Both are fixed (D33). The general drafts now name no cause, and the explanation gives it (D34). The fixed rules and texts have not been run live yet.
 
 ## 2. Clip A: a difficult real-world set
 
