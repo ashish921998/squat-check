@@ -94,6 +94,28 @@ The summary on the page, labelled "Built-in text from the skill file" because th
 
 Bar, heel and knee values are in foot lengths.
 
+### AI coach wording, from a live run
+
+After the build, the common sample was uploaded again with the AI coach on (job `747f01883f91`, commit 2db05b4, signed in with `ant auth login`). The verdicts and measurements were identical to the run above, with the same skill hash. The coach wrote the summary, the next steps and all 12 explanations, and the evidence check passed every one, so none was replaced by the skill's text. The call cost $0.133 and took 32 s ([BUILD_NOTE.md](BUILD_NOTE.md)).
+
+The summary, shown on the page under "Written by the AI coach from your measurements":
+
+> Both reps were filmed from a good side view, so all side-view checks could run. In both reps you held your back angle on the way up and your heels stayed down, but the bar drifted away from mid-foot by more than the app's tolerance. Depth and back angle at the bottom were too close to call. Knee position is shown for reference only.
+
+Rep 1, bar over mid-foot, which does not meet the app's tolerance:
+
+> The bar moved 0.22 foot lengths ± 0.06 forward or back from where it started. Even at the low end of the range, 0.16 foot lengths, that is more than 0.15 foot lengths. The 0.15 limit is the app's tolerance; the book gives no number, but says less drift is tolerable as the weight rises (p.11).
+
+**An independent check of the wording.** Three read-only reviewers checked this text against the evidence, the metric code and the cited book pages. Each used one lens: the numbers, the pages, and a lifter's reading. A skeptic for each lens tried to refute every report, and 6 of the 25 reports were refuted. The numbers, ranges, verdicts and threshold sources all held, and no sentence presented an app tolerance as the book's. Three faults in meaning stood:
+
+| Coach text | Fault | Fix (D32) |
+|---|---|---|
+| "your heels stayed down" (summary) | The app saw no rise beyond its own 0.15 tolerance at the bottom. It cannot rule out smaller rises. | Coach rule 3: say what was measured |
+| "Keep your whole upper body in frame and well lit so the app can locate your shoulder" (rep 1), and the same promise in the next steps | The shoulder was in the frame in all 236 frames. The plate hides it, and filming from the side again cannot change that. The draft text gave this cause, and the coach dropped it. | Coach rule 6, and the coach now gets each point's status |
+| "At the bottom, push your hips back so your back inclines at about 45 degrees" (next steps) | A correction for the back angle at the bottom, which the app could not assess in either rep | Coach rule 5: "cannot assess" is never written as a fault |
+
+Smaller points also stood. "(p.32)" was attached to "feet flat" and "heels down", which are on p.22 and p.24. "Your shoulder and hip" was named as the doubt, when nearly all of it is the shoulder. The bar's direction (forward) was left out, because the coach was not sent it. The fixed rules have not been run live yet.
+
 ## 2. Clip A: a difficult real-world set
 
 ![Annotated frame at each possible rep's bottom in clip A](evidence/hard_a_bottoms.jpg)

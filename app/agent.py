@@ -12,7 +12,7 @@ import anthropic
 
 MODEL = "claude-opus-5-5"
 EFFORT = "medium"
-PRICE_PER_MTOK = {"input": 4.00, "output": 20.00, "cache_read": 0.40, "cache_write": 5.00}   # claude-opus-5-5, USD
+PRICE_PER_MTOK = {"input": 4.00, "output": 20.00, "cache_read": 0.20, "cache_write": 5.00}   # claude-opus-5-5, USD; cache reads are 0.05x input on this model
 
 SCHEMA = {
     "type": "object",
@@ -43,7 +43,10 @@ def _payload(f):
     if m.get("value") is not None:
         out["measurement"] = {"value": m["value"], "plus_minus": m["u"], "unit": f["unit"],
                               "low": round(m["value"] - m["u"], 3), "high": round(m["value"] + m["u"], 3),
-                              "uncertainty_parts": m["components"]}
+                              "uncertainty_parts": m["components"],
+                              "points_used": {p["point"]: p["status"] for p in m["inputs"]}}
+        if "direction" in m["extra"]:
+            out["measurement"]["direction"] = m["extra"]["direction"]
     else:
         out["measurement"] = {"not_measured": m["message"]}
     return out
@@ -114,17 +117,17 @@ def explain(result, skill):
     report = {"used": False, "model": MODEL, "effort": EFFORT, "error": None, "rejected": [], "usage": None, "cost_usd": None}
     try:
         client = anthropic.Anthropic()
-        with client.messages.stream(model=MODEL, max_tokens=16000, system=system,
+        with client.messages.stream(model=MODEL, max_tokens=32000, system=system,
                                     messages=[{"role": "user", "content": user}],
                                     output_config={"effort": EFFORT, "format": {"type": "json_schema", "schema": SCHEMA}}) as stream:
             msg = stream.get_final_message()
     except TypeError as e:          # the SDK raises TypeError when no API key or login is configured
         if "authentication" not in str(e):
             raise
-        report["error"] = "No Anthropic credentials are configured (set ANTHROPIC_API_KEY), so the skill's own text is shown."
+        report["error"] = "No Anthropic credentials are configured (sign in with ant auth login, or set ANTHROPIC_API_KEY), so the skill's own text is shown."
         return None, {}, report
     except anthropic.AuthenticationError:
-        report["error"] = "The Anthropic API key was rejected, so the skill's own text is shown."
+        report["error"] = "The Anthropic sign-in or API key was rejected, so the skill's own text is shown."
         return None, {}, report
     except anthropic.APIConnectionError:
         report["error"] = "Could not reach the Anthropic API, so the skill's own text is shown."

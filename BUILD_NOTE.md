@@ -36,7 +36,7 @@ Page (app/static)  ── upload with progress ──►  FastAPI (app/main.py)
 
 ## Time
 
-The time box was 4 to 6 hours. Measured from the session clock (see the time log in [decisions.md](decisions.md)), the build took **about 2 h 40 min**: from about 18:45 to 21:25 IST. Between 19:45 and 20:33, two background agents worked alongside the main session (see [AI_USAGE.md](AI_USAGE.md)), so the agent time is longer than the clock time.
+The time box was 4 to 6 hours. Measured from the session clock (see the time log in [decisions.md](decisions.md)), the build took **about 2 h 40 min**: from about 18:45 to 21:25 IST. After you signed in, the live AI coach run, its review and the fixes took about 45 minutes more, from 21:45 to 22:30. Between 19:45 and 20:33, two background agents worked alongside the main session (see [AI_USAGE.md](AI_USAGE.md)), so the agent time is longer than the clock time.
 
 ## Cost
 
@@ -51,13 +51,20 @@ The time box was 4 to 6 hours. Measured from the session clock (see the time log
 | B | 11.8 s | 352 | 10 s | 8.4 s |
 | C | 23.4 s | 586 | 17 s | 14.2 s |
 
-**Per video, AI coach (estimate).** No credentials were set during the build, so no live call was made. The request sizes were measured by building each request without sending it:
+**Per video, AI coach (measured once).** After the build, the common sample was run through the coach once against the live API, with an `ant auth login` sign-in (job `747f01883f91`, commit 2db05b4):
 
-- The system prompt (the skill) is 19,153 characters, about 5,500 tokens.
-- The evidence for the common sample is 14,827 characters, about 4,500 tokens. For clip A, with 42 findings, it is 46,871 characters, about 14,000 tokens.
-- Output is capped at 16,000 tokens. The guess is 3,000 to 7,000 tokens, including thinking.
+| Part of the call | Tokens | Price per million | Cost |
+|---|---|---|---|
+| Input: the evidence and the request | 6,532 | $4.00 | $0.026 |
+| Cache write: the skill, sent as the system prompt | 7,071 | $5.00 | $0.035 |
+| Output, including the model's thinking | 3,566 | $20.00 | $0.071 |
+| **Total** | | | **$0.133** |
 
-At Opus 5.5 prices per million tokens ($4 input, $5 cache write, $0.40 cache read, $20 output), that is about $0.10 to $0.20 for the common sample and $0.20 to $0.30 for a 7-rep clip such as A. A re-assess within five minutes reads the skill from the cache. Each live call records its token use and cost in `result.json` (`agent.usage` and `agent.cost_usd`).
+The call took 32 s, so the video took 40 s from upload to result instead of 8 s. Each call records its tokens and cost in `result.json` (`agent.usage` and `agent.cost_usd`).
+
+- **Re-assess within five minutes (estimate).** The skill is then read from the cache at $0.20 per million tokens, which saves about $0.03.
+- **Longer clips (estimate).** Input grows with the evidence and output with the number of findings. Scaled from this call, clip A with 42 findings would cost about $0.35.
+- **The estimate made before the run was close.** It was $0.10 to $0.20. The skill turned out to be 7,071 tokens, not the 5,500 guessed from its length.
 
 ## Trade-offs
 
@@ -81,5 +88,6 @@ At Opus 5.5 prices per million tokens ($4 input, $5 cache write, $0.40 cache rea
 - **On angled views, the bar's offset from mid-foot is unreliable.** On clip B it reads as behind mid-foot while the drift reads as forward. The page labels the offset as an estimate, and no verdict uses it.
 - **Small heel rises cannot be ruled out.** The measurement resolves about ±0.1 foot lengths, so rises under 0.15 foot lengths pass (D22).
 - **Knee position is measured but not judged.** The document gives no limit for it.
-- **The AI coach has not run against the live API.** Tests cover it with a fake client. Its cost above is an estimate.
+- **The AI coach has run live once.** That call, on the common sample, is reviewed in [EVIDENCE.md](EVIDENCE.md). The review found three faults in meaning, now fixed in the coach's rules, which have not run live since. Its cost on longer clips is scaled from that call, not measured.
+- **The evidence check catches invented numbers and pages, not wrong meaning.** A wrong claim built from correct numbers passes it. That is why the live text was also reviewed.
 - **One lifter.** The pose model tracks one person. A second person in the frame can take the track.

@@ -19,6 +19,10 @@ Running log for the squat analysis build. Each entry says what was decided, what
 | 20:57–21:02 | Fresh clone: install, downloads, tests, four uploads through the API (D28). |
 | 21:02–21:16 | Evidence images, README, BUILD_NOTE, AI_USAGE, EVIDENCE. Third commit. |
 | 21:16–21:25 | Advisor review. Skill-edit validation and a phone-style upload (D31). Final commit. |
+| 21:25–21:45 | You installed the Anthropic CLI and signed in. |
+| 21:45–21:49 | Sign-in checked with a free call. One live AI coach call on the common sample. Cache-read price fixed (D32). |
+| 21:49–22:19 | Wording review in the background: three reviewers and three skeptics. Meanwhile: output cap, sign-in messages, cost in the docs. |
+| 22:19–22:30 | Coach rules and the evidence sent to the coach fixed (D32). Commit. |
 
 ## Brief checklist
 
@@ -64,6 +68,7 @@ Taken from assignment pages 2 and 3. Each item is ticked only with a pointer to 
 - **Chose:** the Anthropic SDK, with the key read from `ANTHROPIC_API_KEY` in `.env`. You picked this provider.
 - **Fallback:** with no key, or with agent output that fails validation, the app still finishes. It then shows feedback text taken straight from the skill file and labels it as such.
 - **Why:** the analysis must never depend on a network call to produce its verdicts. See D3.
+- **Amended (D32):** the SDK also reads an `ant auth login` sign-in. The live run used one.
 
 ### D3. Verdicts are computed in code; the agent writes the words
 - **Chose:** a small rules engine reads each criterion's rule from the skill file and applies it to the measured numbers, producing meets / does not meet / cannot assess. The agent receives the same skill file plus the evidence and writes the summary, explanations and feedback. Its output is rejected if it cites a criterion, page or number that is not in its inputs, or if it changes a verdict.
@@ -234,3 +239,16 @@ Taken from assignment pages 2 and 3. Each item is ticked only with a pointer to 
 - **Chose:** each metric declares the parameters it reads, with the smallest sensible value (`analysis.METRIC_PARAMS`). The loader checks those, every error-model value and every view limit. A bad edit now returns 422 with the field named, for example "measure.params.plate_diameter_mm must be a number of at least 1", and the previous result stays. Seven reviewer-style edits are covered by a test, and the deleted-params case was confirmed against the running server.
 - **Phone upload:** every clip so far was an H.264 MP4 from YouTube. A phone-style copy of the common sample (HEVC `.mov`, 60 fps, stored sideways with a rotation flag) was turned upright, resampled to 30 fps, and gave the same 2 reps and the same verdict counts.
 - **Principle:** Boundary Discipline. The skill file is input the reviewer controls, so it is checked where it is read.
+
+### D32. The AI coach run live: its cost, a price fix, and three wording faults fixed at the source
+- **Run:** after the build you installed the Anthropic CLI and signed in with `ant auth login`. The Python SDK used the sign-in with no code change. The common sample was uploaded once with the coach on (job `747f01883f91`): one call, $0.133, 32 s. Every text passed the evidence check, and the verdicts and measurements matched the run without the coach.
+- **Price fix:** the cost formula charged $0.40 per million cache-read tokens. Opus 5.5 charges $0.20, which is 0.05 times its input price, per the Claude API reference and Anthropic's pricing page. This run read nothing from the cache, so its cost stands. A re-assess within five minutes would have been overstated. The test now pins the published prices.
+- **Output cap:** raised from 16,000 to 32,000 tokens. This call used 3,566 output tokens for 12 findings, thinking included, so a set of 10 or more reps could reach 16,000 and fall back to the skill's text. A higher cap costs nothing unless it is used.
+- **Wording review:** three read-only reviewers checked the coach's text, each on one lens: the numbers and the metric code, the cited book pages, and a lifter's reading. A skeptic for each lens tried to refute every report, and 6 of 25 were refuted. The numbers, ranges, verdicts and threshold sources held, and no sentence presented an app tolerance as the book's. Three faults stood:
+  1. The summary said "your heels stayed down". The app saw no rise beyond its own 0.15 foot-length tolerance at the bottom, and it says it cannot rule out smaller rises.
+  2. The filming advice promised that filming again would let the app find the shoulder. The shoulder was in the frame in all 236 frames. The plate hides it, and a side view cannot avoid that. The draft text gave this cause, and the coach dropped it.
+  3. A next step gave a correction, "push your hips back", for the back angle at the bottom, which the app could not assess in either rep.
+- **Smaller points that stood:** "(p.32)" attached to "feet flat" and "heels down", which are on p.22 and p.24; "your shoulder and hip" named as the doubt, when nearly all of it is the shoulder; and the bar's direction left out, because the coach was not sent it. The reviewers split on calling the depth angle "how far your hip sat below the top of your kneecap", so it is left as is.
+- **Chose:** fix the source, not the text. Coach rules 2, 3, 5 and 6 in `skill/SKILL.md` now cover these cases. The evidence sent to the coach now includes each point's status (observed or estimated) and the bar's direction, and a test checks both. The automatic check could not have caught any of these faults, because it checks numbers and pages, not meaning.
+- **Not done:** the fixed rules have not been run live. That takes one more call, about $0.13.
+- **Principle:** Fix Root Causes (the coach was not told which points were estimated, and its rules let "cannot assess" read as a fault). Prove It Works (a live call and an independent check of its words, beyond tests with a fake client). Explain the Number (the cost was checked against the published price before it went into the build note).

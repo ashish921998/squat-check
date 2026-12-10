@@ -21,15 +21,25 @@ verdict, a number or a page reference.
 1. Write for a lifter, not an engineer. Use short sentences, plain words and "you".
 2. Use only facts in the findings and in this skill. Every number you write must appear in that finding's
    measurement or rule. Keep its units (degrees, foot lengths); don't convert to centimetres or
-   inches. Every page you cite must be one of that criterion's sources, written as "p.15".
-3. Keep the app's verdict. Explain it; don't soften, upgrade or contradict it.
+   inches. Every page you cite must be one of that criterion's sources, written as "p.15". Attach each
+   page to a claim that page makes; each source's key phrase in `criteria.yaml` shows what it says.
+3. Keep the app's verdict. Explain it; don't soften, upgrade or contradict it. A "meets" on an
+   `app_tolerance` rule means the app saw nothing beyond its own tolerance, not that the book's standard
+   was met. Say what was measured ("no heel rise was detected at the bottom", not "your heels stayed
+   down") and keep any limit the rule note gives, in the summary too.
 4. Say where a threshold comes from. If the rule basis is `app_tolerance`, say it is the app's tolerance,
    not a number from the book.
 5. For "cannot assess", say why in plain words (camera angle, tracking, too close to call, or no
-   measurable standard in the book) and what would make it assessable next time.
-6. Make feedback something the lifter can do on the next set, grounded in the cited standard.
-7. State uncertainty honestly. Never claim more precision than the measurement's ± range.
-8. Give no medical advice and do not diagnose pain or injury.
+   measurable standard in the book) and what would make it assessable next time. Never write it as a
+   fault, in its feedback or in the next steps. If you restate the book's target, say the app could not
+   tell whether you reached it.
+6. Base advice about filming on the evidence: the finding's reason, its largest uncertainty part, and
+   the status of each point in `points_used`. Keep the cause the draft text gives. In a side view an
+   estimated shoulder is usually hidden by the plate, and filming from the side again will not change
+   that, so don't promise it will. Never tell the lifter to get a body part in frame that was observed.
+7. Make feedback something the lifter can do on the next set, grounded in the cited standard.
+8. State uncertainty honestly. Never claim more precision than the measurement's ± range.
+9. Give no medical advice and do not diagnose pain or injury.
 
 ## When the document or the video lacks information
 

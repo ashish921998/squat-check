@@ -153,7 +153,7 @@ def fake_claude(monkeypatch, reply):
     calls = []
     msg = SimpleNamespace(
         stop_reason="end_turn",
-        usage=SimpleNamespace(input_tokens=1000, output_tokens=500, cache_read_input_tokens=0, cache_creation_input_tokens=800),
+        usage=SimpleNamespace(input_tokens=1000, output_tokens=500, cache_read_input_tokens=2000, cache_creation_input_tokens=800),
         content=[SimpleNamespace(type="thinking", thinking="..."), SimpleNamespace(type="text", text=json.dumps(reply))])
 
     class Stream:
@@ -192,10 +192,14 @@ def test_agent_words_replace_the_skill_text_only_where_they_pass_the_evidence_ch
     assert r["summary"]["text_source"] == "agent"
     rejected = {(x["rep"], x["criterion_id"]) for x in r["agent"]["rejected"]}
     assert (1, "bar_over_midfoot") in rejected and (2, "depth") in rejected    # invented number; left out
-    assert r["agent"]["cost_usd"] == round((1000 * 4 + 500 * 20 + 800 * 5) / 1e6, 4)
+    assert r["agent"]["cost_usd"] == 0.0184   # published Opus 5.5 prices: $4 in, $20 out, $5 cache write, $0.20 cache read per MTok
     req = calls[0]
     assert req["model"] == "claude-opus-5-5" and req["output_config"]["format"]["type"] == "json_schema"
     assert req["system"][0]["cache_control"] == {"type": "ephemeral"}
+    content = req["messages"][0]["content"]
+    sent = {(f["rep"], f["criterion_id"]): f for f in json.loads(content[content.index("{"):])["findings"]}
+    assert sent[(1, "back_angle_bottom")]["measurement"]["points_used"]["shoulder"] == "estimated"   # the plate hides it
+    assert sent[(1, "bar_over_midfoot")]["measurement"]["direction"] == "forward"
 
 
 def test_an_agent_crash_keeps_the_analysis_with_the_skill_text(tmp_path, monkeypatch):

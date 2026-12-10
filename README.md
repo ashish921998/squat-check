@@ -64,7 +64,7 @@ Open http://127.0.0.1:8000 and drop a video on the page.
 
 | Name | Required | Purpose |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | No | Turns on the AI coach. The app reads it from the shell or from `.env`. |
+| `ANTHROPIC_API_KEY` | No | Turns on the AI coach. The app reads it from the shell or from `.env`. Not needed after `ant auth login`. |
 | `SQUAT_DATA_DIR` | No | Folder for uploads and results. The default is `data/`. The tests set it to a temporary folder. |
 
 ## The AI coach, and what happens without it
@@ -110,7 +110,7 @@ The tests never call the Anthropic API. They replace the client with a fake.
 
 - Nothing in the analysis is mocked. Every result comes from the uploaded video.
 - Manual steps: download the models once, and optionally sign in or set a key for the AI coach.
-- The AI coach was not run against the live API during the build, because no credentials were set. Tests cover it with a fake client.
+- The AI coach was run once against the live API, on the common sample, after the build ([EVIDENCE.md](EVIDENCE.md)). Tests use a fake client and never call the API.
 
 ## Files
 
