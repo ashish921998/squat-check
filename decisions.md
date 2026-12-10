@@ -13,38 +13,43 @@ Running log for the squat analysis build. Each entry says what was decided, what
 | 19:20–19:40 | Reference passages read for each criterion. Measurement decisions D7–D15 logged. |
 | 19:42–19:51 | Clips A, B, C run through tracking. View check, bar gate, rep gate and heel artifact found and fixed (D17–D23). |
 | 19:51–19:58 | Skill file, citation checker, verdict engine, renderer, agent, job pipeline and API written. Full job runs on all four clips. Tracker fix and UI handed to two background agents. |
+| 19:58–20:33 | Background agents rewrite the plate tracker (D24) and build the page (D30). In parallel: edge-case clips, framing gates (D27), NaN fix (D26). |
+| 20:33–20:48 | Page checked in the browser. Cleanup pass. First commit. |
+| 20:48–20:57 | Advisor review. Plate-distance correction (D25), AI coach fallback (D26), unknown-view handling (D29). Second commit. |
+| 20:57–21:02 | Fresh clone: install, downloads, tests, four uploads through the API (D28). |
+| 21:02–21:35 | Evidence images, README, BUILD_NOTE, AI_USAGE, EVIDENCE. |
 
 ## Brief checklist
 
 Taken from assignment pages 2 and 3. Each item is ticked only with a pointer to the evidence.
 
-- [ ] Skill: standards extracted into an inspectable rules file that the agent actually uses
-- [ ] Skill: every criterion cites its source page and section
-- [ ] Skill: lives apart from app code and can change without rewriting the app
-- [ ] Skill: says which criteria a side view can assess and which it cannot
-- [ ] Upload: side-view upload with visible upload progress
-- [ ] Upload: processing status and failure states shown
-- [ ] Upload: several reps in one video supported
-- [ ] Upload: supported formats, duration limit and recording requirements stated in the UI
-- [ ] Annotate: hips, knees, ankles and the torso points for back angle tracked
-- [ ] Annotate: barbell tracked and its path drawn
-- [ ] Annotate: reps and their bottom positions identified
-- [ ] Annotate: playable annotated video whose markings follow the movement
-- [ ] Annotate: observed points distinguished from estimates
-- [ ] Annotate: occlusion, poor framing and uncertain tracking handled explicitly
-- [ ] Assess: each finding names the rep, the criterion and its source section
-- [ ] Assess: each finding is meets / does not meet / cannot assess
-- [ ] Assess: each finding has a timestamp or frame, the measurement where relevant, and a short explanation
-- [ ] Assess: each finding has actionable feedback grounded in the standard, plus the uncertainty
-- [ ] Assess: no threshold of ours is presented as a document requirement
-- [ ] Assess: behaviour is explained when the document or the video lacks the information
-- [ ] UX: clear overall summary; a non-technical user sees what happened, where the evidence is and what to do next
-- [ ] UX: upload, analysis, annotation and feedback run on a newly uploaded video
-- [ ] UX: mocked components and manual steps disclosed
-- [ ] Submit: setup instructions with required services and env var names, no secrets
-- [ ] Submit: build note covering architecture, model and tool choices, actual time, build and per-video cost, trade-offs, limitations
-- [ ] Submit: AI-usage account covering what was delegated, what was inspected, and one mistake caught
-- [ ] Submit: evidence from the common sample and one difficult or unsuitable video, covering landmarks, bar path, source grounding and final feedback
+- [x] Skill: standards extracted into an inspectable rules file that the agent actually uses. *`skill/criteria.yaml` drives every verdict (`app/rules.py`), and `SKILL.md` + `criteria.yaml` are the AI coach's system prompt (`app/agent.py`). D3, D15.*
+- [x] Skill: every criterion cites its source page and section. *`source` on each criterion; `scripts/verify_skill_citations.py` reports 0 failing. D14.*
+- [x] Skill: lives apart from app code and can change without rewriting the app. *Re-assess reads the skill from disk; EVIDENCE.md section 6; skill-edit test in `tests/test_assessment.py`.*
+- [x] Skill: says which criteria a side view can assess and which it cannot. *`side_view` on each criterion and `not_assessable_from_side` (5 items), listed on the home page. D13.*
+- [x] Upload: side-view upload with visible upload progress. *XHR upload with a progress bar, checked in the browser.*
+- [x] Upload: processing status and failure states shown. *Five-step stage list; failed view with the reason. EVIDENCE.md section 5.*
+- [x] Upload: several reps in one video supported. *Common 2 reps, B 3, C 4; one tab per rep. D21.*
+- [x] Upload: supported formats, duration limit and recording requirements stated in the UI. *Home page: "How to film it" and "File limits".*
+- [x] Annotate: hips, knees, ankles and the torso points for back angle tracked. *Two MediaPipe models on every frame. D4, D7, D18; EVIDENCE.md section 1.*
+- [x] Annotate: barbell tracked and its path drawn. *Near-plate tracker, blue bar path. D8, D24; EVIDENCE.md bar path images.*
+- [x] Annotate: reps and their bottom positions identified. *Rep counter and BOTTOM marker in the video; "Show the bottom" button. D21.*
+- [x] Annotate: playable annotated video whose markings follow the movement. *`annotated.mp4`, H.264, served with range requests so it seeks. D23.*
+- [x] Annotate: observed points distinguished from estimates. *Filled = observed, hollow = estimated, absent = missing; status per point in `track.json`. D9, D27.*
+- [x] Annotate: occlusion, poor framing and uncertain tracking handled explicitly. *Behind-plate points estimated, out-of-frame points missing, untrackable reps, view check, person gate, bar gate. D9, D19–D21, D27, D29.*
+- [x] Assess: each finding names the rep, the criterion and its source section. *`rep`, `criterion_id`, `sources` on every finding; shown on each card.*
+- [x] Assess: each finding is meets / does not meet / cannot assess. *D10.*
+- [x] Assess: each finding has a timestamp or frame, the measurement where relevant, and a short explanation. *`frame` and timestamp button, `measurement`, `explanation`.*
+- [x] Assess: each finding has actionable feedback grounded in the standard, plus the uncertainty. *Feedback cites pages; each card has an uncertainty table naming each term.*
+- [x] Assess: no threshold of ours is presented as a document requirement. *`basis: app_tolerance`, shown as "App's own tolerance, the book gives no number". D12, D22.*
+- [x] Assess: behaviour is explained when the document or the video lacks the information. *Reason codes no_standard, missing_input, wrong_view, untrackable_rep, bar_not_tracked, bar_not_visible, rep_incomplete, too_close_to_call, each with a message.*
+- [x] UX: clear overall summary; a non-technical user sees what happened, where the evidence is and what to do next. *Summary, "What to do next", timestamp buttons into the video.*
+- [x] UX: upload, analysis, annotation and feedback run on a newly uploaded video. *Browser uploads, and four uploads through the API on a fresh clone. D28.*
+- [x] UX: mocked components and manual steps disclosed. *Page footer; README "Mocks and manual steps".*
+- [x] Submit: setup instructions with required services and env var names, no secrets. *README.md; `.env.example`; `.env` is gitignored.*
+- [x] Submit: build note covering architecture, model and tool choices, actual time, build and per-video cost, trade-offs, limitations. *BUILD_NOTE.md.*
+- [x] Submit: AI-usage account covering what was delegated, what was inspected, and one mistake caught. *AI_USAGE.md.*
+- [x] Submit: evidence from the common sample and one difficult or unsuitable video, covering landmarks, bar path, source grounding and final feedback. *EVIDENCE.md.*
 
 ## Decisions
 
@@ -120,6 +125,7 @@ Taken from assignment pages 2 and 3. Each item is ticked only with a pointer to 
 - **Chose:** the verdict uses the largest horizontal drift of the plate centre from its position at the start of the rep, measured in foot lengths. The absolute offset from the midfoot at the bottom is shown as an estimate only.
 - **Why:** when the camera is not square to the bar, the near plate's centre sits off the bar's midpoint by a near-constant amount. On the sample, the sleeve tip sat about (−15, −38) px from the plate centre. Drift cancels that constant offset; the absolute offset does not.
 - **Threshold:** the document gives no number. It says tolerance shrinks as load rises, with essentially zero deviation tolerable at 1RM loads (ref p.11). The app tolerance is 15% of foot length, about 4 cm, and it is labelled as the app's tolerance, not the document's. Feedback cites the light-weight caveat.
+- **Amended (D25):** drift is now divided by how much nearer the camera the plate is than the feet.
 
 ### D13. Criteria in scope
 - **Assessed from the side:** depth (p.15, Fig 2-1 p.2); bar over midfoot through the rep (pp.8, 11, 22); back angle about 45° at the bottom (p.22, Fig 2-13); back angle held during the drive up (p.32, Fig 2-22); heels flat (p.22, Fig 2-13; p.24).
@@ -159,6 +165,7 @@ Taken from assignment pages 2 and 3. Each item is ticked only with a pointer to 
 - **Chose:** the plate track is used only if the plate's height correlates with the hip's height at r ≥ 0.8 over confidently tracked frames, and its median distance from the shoulder is at most one torso length. Otherwise the bar criteria say "cannot assess" with the reason.
 - **Measured:** common r = 0.996, 0.38 torso; B 0.994, 0.44; C 0.996, 0.45; A 0.53, 1.29, rejected. A's plate track is correct during the reps, but A's hip track is not (D21), so the gate cannot confirm it. Rejecting a correct track is the safe error.
 - **Rejected:** correlating with the shoulder. The shoulder sits behind the plate in every side view, so it is the worst reference (common gave r = 0.62).
+- **Reversed (D24):** C's accepted track above was the lifter's back, not a plate. The back moves with the hip, so it passed this gate. The gate now counts only frames with good rim support (D24), and A and C are rejected because no frame reaches it. The hole that remains: anything on the torso passes the hip check, and only the rim-support threshold (0.91, against at most 0.875 for C's back) stops it. That margin was measured on four clips.
 
 ### D20. View check from hip overlap; camera angle as an uncertainty term
 - **Chose:** in a true side view the two hips overlap. Their horizontal spacing divided by thigh length, with an assumed hip-joint spacing of 0.45 thigh lengths, gives the camera's angle away from side-on. Above 20° the result is flagged "angled"; above 45° side-view criteria are not assessed.
@@ -179,3 +186,44 @@ Taken from assignment pages 2 and 3. Each item is ticked only with a pointer to 
 ### D23. The annotated video shows tracking only
 - **Chose:** the video draws observed points filled, estimated points hollow, missing points not at all; the bar path coloured by confidence; a mid-foot line; the rep counter and a BOTTOM marker. Verdicts appear only on the page.
 - **Why:** re-assess after a skill edit then needs no re-render, and the video stays a neutral record of what was tracked.
+
+### D24. Plate tracker: snap each match to the plate's rim (delegated)
+- **Problem:** on the common sample the template match slid off the plate. The bar was located in only 57% of frames (121 observed, 14 estimated, 101 missing of 236).
+- **Chose:** after each template match, and at the start, move the centre to the nearby point with the strongest rim support. The search covers ±0.25 radius on a 2 px grid and then a 1 px grid, and averages the near-best centres. Rim support is the per-frame confidence: 0.91 or more is good, 0.75 to 0.91 weak, below 0.75 lost. The gate (D19) uses good frames only.
+- **Measured:** common 100% of frames, gate r = 0.997 at 0.33 torso lengths; B 100%, 0.994 at 0.46. On A and C no frame reaches good support, so the bar is rejected with the reason "could not be followed reliably". Rim support is at least 0.917 on the common and B plates, at most 0.875 on C's lifter's back, and at most 0.63 at cuts.
+- **Who:** a background agent (Claude Opus) wrote it. The main session read the diff, re-ran all clips, and fixed two bugs in it (D26, and a rejection reason that blamed the plate for not moving when it had only been lost).
+- **Principle:** Fix Root Causes. The template drifted, so the fix keeps it on the rim instead of adding a re-detection loop.
+
+### D25. Bar drift: correct for the plate's distance from the camera
+- **Problem (found in the advisor review):** drift is measured at the plate but expressed in foot lengths, and the near plate is about half a metre nearer the camera than the near leg. Its movement therefore looks bigger. Check on the common sample: the plate's diameter is 1.38 thigh lengths in the image (192 px against 139 px). For a 450 mm plate and a 430 mm thigh it would be 1.05 at the same distance.
+- **Chose:** divide drift by the clip's magnification m = (plate diameter px ÷ thigh px) × (thigh mm ÷ 450), with the thigh at 430 ± 30 mm, and m at least 1. The ±30 mm range becomes an uncertainty term, labelled "How much nearer the camera the plate is than your feet". The plate and thigh sizes are `params` in `criteria.yaml`, so a reviewer can change them.
+- **Measured:** common m = 1.32. Drift went from 0.29 to 0.22 and from 0.32 to 0.25 foot lengths, still "does not meet". B m = 1.13.
+- **Not covered:** a twist of the bar about the vertical axis moves the near plate by about 3 cm per 2.5° and looks like drift.
+- **Principle:** Explain the Number.
+
+### D26. Served files never hold NaN; an AI coach failure never fails the job
+- **Problem:** the tracker change wrote NaN gate values when the plate was never tracked with confidence. JSON has no NaN, so the server could not send the result: clips A and C showed an error and the page hung at "Loading… 0%".
+- **Chose:** the tracker writes null for values it could not compute. Every served file also passes through one converter that turns NaN and infinity into null before a strict write. Only `track.json`, which is internal, keeps NaN. Any exception from the AI coach step is logged, and the job finishes with the skill's text and a visible note.
+- **Why:** one conversion at the write boundary covers every field, including fields added later.
+- **Principle:** Boundary Discipline.
+
+### D27. Missing means missing
+- **Problem:** with the legs cropped out of the frame, the pose model still returned points outside the frame. The app marked them "estimated" and called the clip "not a side view, 90°", which was the wrong reason. A crop that left the feet in 3% of frames produced a 9.6 px foot length.
+- **Chose:** a point outside the frame is missing. Body scales come only from frames that show both ends, and only when at least half the frames do. Otherwise criteria that need that scale say "cannot assess: missing input". A job fails with a reason when a person is found in under half the frames, or when the hip and knee are never in the frame together.
+- **Measured:** the no-person clip fails with "We could only find a person in 0% of this video", the top crop with "43%". The knee-height crop finishes with untrackable reps and no verdicts.
+
+### D28. Evidence from a fresh clone and the fetch script
+- **Chose:** the evidence comes from a clean clone. A fresh venv was built from `requirements.txt`, both fetch scripts and the tests were run, and the clips were uploaded through the API.
+- **Finding:** the fetch script downloaded a different encode of clip B than the first download (1.95 MB against 0.70 MB, at the same size and frame rate). On the same code, rep 2's depth moved from "does not meet" (−4.5° ± 4.5°) to "too close to call" (−1.8° ± 3.9°). The lower-bitrate copy's two "does not meet" depth verdicts had cleared the line by 0.09° and 0.04°.
+- **Consequence:** EVIDENCE.md records file hashes and presents B's depth verdicts as edge cases. The local `samples/` folder now holds the files the fetch script gives.
+
+### D29. A camera angle that cannot be checked is not assumed side-on
+- **Problem:** when both hips are never in the frame together, the view check had no value, and the measurements then treated the camera as side-on.
+- **Chose:** the view is "unknown" and side-view criteria are not assessed. The message says the camera angle could not be checked. A test covers it.
+- **Also:** when no rep can be tracked, the summary says so and lists three filming tips. Before, it pointed to tips that were not on the page.
+
+### D30. The page, the .env file, and what is committed
+- **Page:** plain HTML, CSS and JavaScript, built by a background agent (Claude Sonnet) from a written spec. It covers upload progress, a five-step stage list, the failure view, the annotated video with timestamp buttons, per-rep findings with an uncertainty table, the list of criteria a side view cannot judge, re-assess, and a footer that discloses what is and is not mocked. Checked in a browser.
+- **.env:** read with a few lines of standard-library code. A variable already set in the shell wins, and empty values are skipped. `.env` is gitignored, and `.env.example` names the variable.
+- **Committed:** code, skill, tests, scripts, docs and the evidence stills. **Not committed:** the videos (third-party), the models (downloaded by script), `data/` (uploads and results) and `reference/` (the PDF).
+- **Tests and the API:** tests never call the Anthropic API. The API tests stub the AI coach, and one test runs the real parsing, validation and cost code against a fake client.
