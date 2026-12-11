@@ -1,6 +1,6 @@
 # Build note
 
-Squat check takes a side-view squat video, tracks the body and the bar, and checks each rep against rules taken from the reference chapter. Code computes every verdict. An optional AI coach only rewrites the words. Decision numbers (D1 to D37) refer to [decisions.md](decisions.md).
+Squat check takes a side-view squat video, tracks the body and the bar, and checks each rep against rules taken from the reference chapter. Code computes every verdict. An optional AI coach only rewrites the words. Decision numbers (D1 to D38) refer to [decisions.md](decisions.md).
 
 ## Architecture
 
@@ -42,7 +42,7 @@ The time box was 4 to 6 hours. Measured from the session clock (see the time log
 
 **Build.** The build ran in a Claude Code session on a flat-rate plan, so there was no metered charge. The API-equivalent cost could not be measured from inside the session. A guess is $20 to $60, most of it cached context that is read again at each step.
 
-**Per video, compute.** Everything runs on the local CPU, so there is no cloud cost. Measured on an Apple M4, from the end of the upload to the finished result:
+**Per video, compute.** Locally, everything runs on your own CPU, so there is no cloud cost. The hosted demo bills Railway usage for an always-on server, which was not measured. On it, the common sample took about 28 s and clip A about 120 s from upload to result. Measured on an Apple M4, from the end of the upload to the finished result:
 
 | Clip | Length | Frames | Total | Tracking alone |
 |---|---|---|---|---|
@@ -78,7 +78,7 @@ The coach step took 32.1 s, 32.6 s and 40.0 s in runs 1 to 3, so the video took 
 - **Bar drift from the bar's own start, not from mid-foot.** This cancels the constant offset that an angled camera adds. It cannot tell whether the lifter started over mid-foot, and the skill states that assumption (D12).
 - **App tolerances where the document gives no number.** Bar drift and heel rise use 0.15 foot lengths, about 4 cm. The page and the skill label both as the app's own tolerance, not the document's.
 - **No automatic camera-roll correction.** A fixed 1° tilt term is added to every measurement instead, because the correction worked on some backgrounds and failed on others (D17).
-- **Local, single process.** One job runs at a time and results are files on disk. There are no accounts, queue or database.
+- **Single process.** One job runs at a time and results are files on disk. There are no accounts, queue or database. That is why the hosted demo runs with the AI coach off.
 
 ## Limitations
 

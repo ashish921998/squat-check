@@ -1,5 +1,9 @@
 # Squat check
 
+**Live demo:** https://web-production-2b6d15b5.up.railway.app
+
+The demo runs on Railway with the AI coach off, so every card shows the skill's own text and nothing is billed per video. It handles one video at a time, so a second upload waits. The sample video took about 28 s there, against 10 s on an Apple M4. Results are lost when the server restarts. Anyone with the link can upload. To change a rule, or to turn the coach on, run the app locally as described below.
+
 Squat check is a local web app that checks a side-view video of barbell back squats against the squat chapter of *Starting Strength* supplied with the assignment. It marks the hips, knees, ankles, back and bar on the video. It finds each rep and its bottom position. Each criterion gets a verdict of meets, does not meet, or cannot assess, together with the measurement, its uncertainty, the page it comes from, and what to do next.
 
 The rules live in [`skill/`](skill/), apart from the code. You can edit them and re-assess a video without processing it again.
@@ -60,9 +64,9 @@ Other documents:
 
 Open http://127.0.0.1:8000 and drop a video on the page.
 
-## Why it runs locally
+## Hosting
 
-The brief accepts a local launch when hosting is impractical. Hosting this app would need parts it leaves out. The AI coach bills each video to whoever owns the API key, so a public link would need accounts and limits. The app also handles one video at a time and keeps its results as files, with no queue or database. So it runs on your own machine instead.
+The [`Dockerfile`](Dockerfile) builds the demo above. It installs ffmpeg and the libraries OpenCV and MediaPipe need, downloads the pose models, and runs the tests during the build. The demo leaves out `ANTHROPIC_API_KEY` on purpose: with a key, anyone with the link could run up the key owner's bill, and the app has no accounts or limits. Results on Linux can differ slightly from macOS. On clip A, the demo finds 5 possible reps where a Mac finds 7, and marks all of them untrackable either way.
 
 ## Environment variables
 

@@ -39,6 +39,7 @@ Running log for the squat analysis build. Each entry says what was decided, what
 | 11 Dec 10:19–10:24 | Restarted the app with the new code. Final advisor review: section 6 of EVIDENCE.md now gives the stored values, so its 0.30 row adds up. Commit. |
 | 11 Dec 10:47–10:51 | You asked for a link to hand in. There is no remote yet. A fresh clone was checked first: one test needed the pose models, and the README did not say why the app runs locally. Both fixed (D37). Commit. |
 | 11 Dec 10:52–10:54 | You chose a public repository. Created it, pushed, and checked that GitHub has the same commit and all 36 files (D37). |
+| 11 Dec 11:17–11:36 | You asked about hosting. Vercel ruled out, Railway chosen after your sign-in. Dockerfile, build with the tests inside, live test with two clips (D38). Docs, commit, push. |
 
 ## Brief checklist
 
@@ -324,3 +325,11 @@ Taken from assignment pages 2 and 3. Each item is ticked only with a pointer to 
 - **Shared:** you chose a public repository. It is https://github.com/ashish921998/squat-check, first pushed at commit c07ffc6.
 - **Checked:** all tests pass here. In a fresh clone they pass or skip, with each skip naming its setup step.
 - **Principle:** Prove It Works (a fresh clone, not this folder). Laziness Protocol (the existing skip pattern, not a new mechanism).
+
+### D38. Host a demo on Railway with the AI coach off (replaces D1's local-only choice)
+- **Asked:** whether the app can be hosted, on Vercel or elsewhere.
+- **Rejected:** Vercel. Its Python functions are capped at 500 MB, and this app's packages and models come to about 500 MB on a Mac, before ffmpeg. Its functions take only small uploads and do not keep files or run long background work, and this app needs all three.
+- **Chose:** Railway, which runs the same server in a container. A `Dockerfile` installs ffmpeg and the libraries OpenCV and MediaPipe need, downloads the models and runs the tests, so a build passes only if the video stack works on Linux. The demo is deployed from a clean export of the commit, not the working folder. `ANTHROPIC_API_KEY` is left out, so the coach is off and a public link cannot run up a bill.
+- **Checked:** the build passed with 39 tests on Linux. On the live link, the common sample gave the same verdict on every check as locally, with rep bottoms at 2.13 s and 6.30 s (6.27 s locally), in about 28 s. Clip A finished in about 120 s with 5 possible reps, all untrackable, where a Mac finds 7. No coach call was made.
+- **Not done:** uploads larger than clip A's 12 MB were not tried on the live link. Results there are lost on restart. The server is always on and bills Railway usage until the project is removed.
+- **Principle:** Laziness Protocol (package the existing server rather than rebuild it for serverless). Prove It Works (the tests run in the Linux build, and the live link was checked against local results).
