@@ -50,7 +50,7 @@ Other documents:
    ant auth login   # or set ANTHROPIC_API_KEY
    ```
 
-   To use a key, copy `.env.example` to `.env` and set `ANTHROPIC_API_KEY` in it. A variable set in the shell takes priority over `.env`.
+   To use a key, copy `.env.example` to `.env` and set `ANTHROPIC_API_KEY` in it. A variable set in the shell takes priority over `.env`. A key, from either place, is used instead of an `ant` sign-in.
 
 ## Run
 
@@ -110,7 +110,7 @@ The tests never call the Anthropic API. They replace the client with a fake.
 
 - Nothing in the analysis is mocked. Every result comes from the uploaded video.
 - Manual steps: download the models once, and optionally sign in or set a key for the AI coach.
-- The AI coach was run once against the live API, on the common sample, after the build ([EVIDENCE.md](EVIDENCE.md)). Tests use a fake client and never call the API.
+- The AI coach was run twice against the live API, both times on the common sample ([EVIDENCE.md](EVIDENCE.md)). Tests use a fake client and never call the API.
 
 ## Files
 

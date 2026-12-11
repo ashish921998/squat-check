@@ -3,6 +3,7 @@
 ## How this evidence was made
 
 - **Code.** Commit `e9b491f`, installed in a fresh clone from `requirements.txt`.
+- **AI coach.** Off for these runs, so the page shows the skill's own text. Section 1 ends with two live runs of the coach on the common sample.
 - **Clips.** Downloaded with `scripts/fetch_samples.sh`, then uploaded through the app's API (`POST /api/jobs`), the same call the page makes.
 - **Images.** Made from each job's files with `scripts/evidence_frames.py`.
 - **Reproducing it.** YouTube can serve a different encode later. The SHA-256 hashes below let you check that you have the same files. Section 3 shows what a different encode changes.
@@ -96,7 +97,7 @@ This is the text as recorded. Since D33 the built-in summary says "checks passed
 
 Bar, heel and knee values are in foot lengths.
 
-### AI coach wording, from a live run
+### AI coach wording, live run 1
 
 After the build, the common sample was uploaded again with the AI coach on (job `747f01883f91`, commit 2db05b4, signed in with `ant auth login`). The verdicts and measurements were identical to the run above, with the same skill hash. The coach wrote the summary, the next steps and all 12 explanations, and the evidence check passed every one, so none was replaced by the skill's text. The call cost $0.133 and took 32 s ([BUILD_NOTE.md](BUILD_NOTE.md)).
 
@@ -118,7 +119,34 @@ Rep 1, bar over mid-foot, which does not meet the app's tolerance:
 
 Smaller points also stood. "(p.32)" was attached to "feet flat" and "heels down", which are on p.22 and p.24. "Your shoulder and hip" was named as the doubt, when nearly all of it is the shoulder. The bar's direction (forward) was left out, because the coach was not sent it. The reviewers split on one more, calling the depth angle "how far your hip sat below the top of your kneecap", and it is left as is.
 
-A second review, of these fixes, found that the draft texts still gave each check one cause for every reason a check fails, and the new coach rule told the coach to keep it. On an angled clip that meant asking for heels in frame that were observed. Both are fixed (D33). The general drafts now name no cause, and the explanation gives it (D34). The fixed rules and texts have not been run live yet.
+A second review, of these fixes, found that the draft texts still gave each check one cause for every reason a check fails, and the new coach rule told the coach to keep it. On an angled clip that meant asking for heels in frame that were observed. Both are fixed (D33). The general drafts now name no cause, and the explanation gives it (D34). Live run 2, below, used the fixed rules and texts.
+
+### AI coach wording, live run 2, on the fixed skill
+
+On 11 December the common sample was uploaded again with the coach on (job `3e676477b28d`, commit 91b2c3a, skill hash `220126737689`). It was a fresh upload, so the files of the runs above are unchanged. The verdicts and measurements were identical to those runs. The coach wrote every text, and all of them passed the evidence check. The call cost $0.1465 and took 32.6 s. It used the API key from the shell profile, which the SDK prefers to the `ant` sign-in. Both belong to the same organization.
+
+None of the three faults from run 1 came back:
+
+| Run 1 (job `747f01883f91`) | Run 2 (job `3e676477b28d`) |
+|---|---|
+| "your heels stayed down" (summary) | "no heel rise was detected beyond the app's tolerance; the app cannot rule out a smaller rise" (summary) |
+| "Keep your whole upper body in frame and well lit so the app can locate your shoulder" (rep 1) | "Because the plate usually hides the shoulder from the side, filming from the side again may not make this measurable." (rep 1) |
+| "At the bottom, push your hips back so your back inclines at about 45 degrees" (next steps) | No step for the back angle at the bottom. The steps cover the bar path, the hip drive, depth and the feet. |
+
+The summary from run 2:
+
+> The app checked two reps filmed from the side. On both reps the bar moved forward of where it started by more than the app's own tolerance, so bar path is the main thing to work on. Your back angle held on the way up, and no heel rise was detected beyond the app's tolerance; the app cannot rule out a smaller rise. The app could not tell whether you reached depth or what your back angle was at the bottom. The knee position is shown for reference only, because the book gives no measurable limit for it.
+
+**Review of run 2.** Four read-only reviewers checked the text, each on one lens: the numbers and the metric code, the cited book pages, a lifter's reading, and the coach's own rules. A skeptic for each lens tried to refute every report. 21 of 24 reports stood. Several were one fault seen through different lenses.
+
+- **A claim the measurement cannot support.** The second next step read "Keep driving your hips straight up out of the bottom, as you did on both reps (pp.23, 32)." The check measures how much more horizontal the hip-to-bar line becomes in the first half of the way up. It does not see which way the hips move. In a copy of this run's tracking with the hip pushed forward by up to half a thigh length during the drive, both reps still meet. All four reviewers reported this. The claim started upstream of the coach. The check's question on the page read "Did the hips drive straight up while the back angle held, without the chest falling forward?", and its "meets" draft said "Keep driving your hips straight up".
+- **A pass stated as fact.** The summary said "Your back angle held on the way up". That has the same shape as "your heels stayed down", and it drops the app-tolerance label. The heel clause in the same sentence left out "at the bottom", the only part of the rep the heel check compares with the start.
+- **A promise about depth.** The depth feedback ended "so the result is not in doubt", and a next step began "To get a clear depth call next time". The largest part of the doubt was the two pose models disagreeing about the hip (12.6°, of a total ± 13.1° on rep 1). Squatting deeper makes a clear call more likely, not certain. The skill's own depth draft ended "so there is no doubt".
+- **A measured angle called unknown.** The summary said the app could not tell "what your back angle was at the bottom". The app measured 56.0° ± 9.6° and 57.8° ± 9.4°. It could not tell whether those are inside its range.
+- **Smaller points.** The depth text said the pose models disagreed "about where your hip and knee were"; they agreed on the knee. The text did not say the top of the kneecap is estimated. Two pages were attached to "not a number from the book", a claim no page makes.
+- **Left as they are.** Rep 2's bar drift prints as 0.24 where the unrounded value is 0.245012: it is stored to three places, then shown to two. The verdict does not change, because the low end, 0.189, is above 0.15. "Pose models" is engineer vocabulary, but it is also the page's own label for that uncertainty part.
+
+These are fixed at the source in D35. The questions of the bar, hip-drive and heel checks ask only what each measures. The "meets" drafts on the app's tolerances credit nothing beyond what was measured. Depth has its own "too close to call" draft. Coach rules 3 to 7 cover each fault above. The fixes have not been run live. Each stored job keeps the text it was made with; a new upload or Re-assess uses the current skill, and calls the coach if credentials are set.
 
 ## 2. Clip A: a difficult real-world set
 

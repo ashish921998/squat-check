@@ -17,9 +17,10 @@ The user answered four questions when asked: Claude as the AI coach, local git c
 |---|---|---|
 | Rewrite the plate tracker after it lost the plate on the common sample | A background agent on Claude Opus | A rim-support snap keeps the template match centred on the plate. Usable bar frames on the common sample went from 57% to 100%. Thresholds were set from rim support measured on four clips (D24). |
 | Build the web page from a written spec | A background agent on Claude Sonnet | `app/static/index.html`, `app.js` and `app.css` |
-| Review the approach and the finished work | The advisor tool, a stronger reviewer model that sees the whole session | Five reviews: after reading the brief (18:55), while choosing the measurements (19:22), after the first commit (20:48), after the docs commit (21:16), and after the second round of coach fixes (23:00). One more, at 22:25, could not run because the advisor was overloaded, so two reviewers ran instead. |
+| Review the approach and the finished work | The advisor tool, a stronger reviewer model that sees the whole session | Six reviews: after reading the brief (18:55), while choosing the measurements (19:22), after the first commit (20:48), after the docs commit (21:16), after the second round of coach fixes (23:00), and on the plan for fixing the second live run's faults (09:16 the next day). One more, at 22:25, could not run because the advisor was overloaded, so two reviewers ran instead. |
 | Check the live AI coach's wording against the evidence and the book | A workflow of three read-only reviewers on Claude Opus, each paired with a skeptic that tried to refute its reports | 25 reports, 6 refuted. Three faults and three smaller points stood and were fixed at the source. The reviewers split on one more, which was left as is (D32). |
 | Review the commit that fixed the coach: every doc number against its source, and the code and coach rules for bugs | A workflow of two read-only reviewers on Claude Opus, run because the advisor was overloaded | 15 findings, each checked against the files and fixed (D33, D34) |
+| Check the second live run's wording (job `3e676477b28d`) | A workflow of four read-only reviewers on Claude Opus (numbers, pages, a lifter's reading, the coach's rules), each paired with a skeptic | 24 reports, 3 refuted. The 21 that stood came down to four faults and three smaller points, fixed at the source (D35). Two nits were left. |
 
 Codex was available but was not used.
 
@@ -36,7 +37,7 @@ The main agent checked each delegated result before keeping it.
   - the warning for a view that is not side-on
 - **Citations.** `scripts/verify_skill_citations.py` checks that each criterion's key phrase appears on its cited page of the reference. 0 citations fail.
 - **Measurements.** Checked on video frames, not only as numbers: a bar drift strip and a depth close-up are in [EVIDENCE.md](EVIDENCE.md).
-- **AI coach.** One live call on the common sample, then the wording review above. Every number, range and threshold source held. Three faults in meaning were fixed at the source. A second review of those fixes found the draft texts and one new rule still pushed false causes; those are fixed too (D33, D34).
+- **AI coach.** Two live calls on the common sample, each followed by a wording review. Every number, range and threshold source held both times. Run 1's three faults in meaning were fixed at the source. A review of those fixes found the draft texts and one new rule still pushed false causes; those are fixed too (D33, D34). Run 2 showed none of those faults. Its review found the coach crediting a hip drive the app does not measure, a claim the check's own question also made. That is fixed (D35) but has not run live.
 - **Setup.** A fresh clone was installed from `requirements.txt`. The fetch scripts, the tests and an upload of all four clips through the API were then run in it.
 
 ## One meaningful mistake caught
@@ -74,6 +75,8 @@ Clip A now gets no verdicts. It still reports 7 possible reps instead of 5, whic
 | The build note said 6 of 12 checks were too close to call on the common sample; 4 were. The README said the app rejects coach text that changes a verdict; no such check exists. | The second review | Corrected (D33) |
 | The general "cannot assess" drafts each named one cause. On clip C, the rear view, "What to do next" said the plate usually hides the shoulder. | Advisor review (23:00), then the rules rerun offline on clip C | The general drafts name no cause, and the explanation gives it (D34) |
 | The D33 doc fixes missed one line in this file ("three smaller points") and gave a time with no source in the log (19:55). | Advisor review (23:00) | Corrected (D34) |
+| The hip-drive check asked "Did the hips drive straight up...?" and its "meets" draft said "Keep driving your hips straight up". It measures only the back angle turning more horizontal, so the page and the coach credited a hip path nobody measured. | The second live run's wording review, then a copy of the tracking with the hip pushed forward | Questions and drafts reworded; coach rules 3 and 7 (D35) |
+| Depth had no "too close to call" draft, so a too-close depth finding got filming advice and "so there is no doubt". The test for too-close drafts covered only the bar. | The second live run's wording review | A depth draft, and one test over every check with a threshold (D35) |
 
 ## What to understand before the demo
 

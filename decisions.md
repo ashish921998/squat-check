@@ -4,7 +4,7 @@ Running log for the squat analysis build. Each entry says what was decided, what
 
 ## Time log
 
-| Time (IST, 2026-12-10) | Event |
+| Time (IST; 2026-12-10 unless marked) | Event |
 |---|---|
 | ~18:45 | Session start. Read the assignment and the 35-page reference. |
 | 18:50 | First timestamp measured in the session. |
@@ -27,6 +27,11 @@ Running log for the squat analysis build. Each entry says what was decided, what
 | 22:46–22:54 | Each finding checked against the files. Coach rules, draft texts and sign-in errors fixed (D33). Docs corrected. Commit. |
 | 22:55–23:00 | App restarted on the new code. Advisor review of that commit: four gaps (D34). |
 | 23:00–23:01 | General drafts made cause-neutral, a page test, doc fixes (D34). Commit. |
+| 11 Dec 08:37–08:40 | You approved one more live run. Free checks: the app now runs on the API key in the shell profile, which bills the same organization as the sign-in. App restarted. |
+| 11 Dec 08:40–08:41 | Live run 2 on the common sample: $0.1465, the same verdicts (D35). |
+| 11 Dec 08:43–09:11 | Wording review in the background: four reviewers and four skeptics. Meanwhile: the cost table and a setup note. |
+| 11 Dec 09:11–09:19 | 21 of 24 reports stood. Triage, then an advisor review. |
+| 11 Dec 09:19–09:28 | Check questions, drafts and coach rules fixed, with one test for every too-close draft (D35). Docs. Commit. |
 
 ## Brief checklist
 
@@ -72,7 +77,7 @@ Taken from assignment pages 2 and 3. Each item is ticked only with a pointer to 
 - **Chose:** the Anthropic SDK, with the key read from `ANTHROPIC_API_KEY` in `.env`. You picked this provider.
 - **Fallback:** with no key, or with agent output that fails validation, the app still finishes. It then shows feedback text taken straight from the skill file and labels it as such.
 - **Why:** the analysis must never depend on a network call to produce its verdicts. See D3.
-- **Amended (D32):** the SDK also reads an `ant auth login` sign-in. The live run used one.
+- **Amended (D32, D35):** the SDK also reads an `ant auth login` sign-in, and uses `ANTHROPIC_API_KEY` instead when both are set. Live run 1 used the sign-in. Live run 2 used a key from the shell profile. Both bill the same organization (D35).
 
 ### D3. Verdicts are computed in code; the agent writes the words
 - **Chose:** a small rules engine reads each criterion's rule from the skill file and applies it to the measured numbers, producing meets / does not meet / cannot assess. The agent receives the same skill file plus the evidence and writes the summary, explanations and feedback. Its output is rejected if it cites a criterion, page or number that is not in its inputs, or if it changes a verdict.
@@ -275,3 +280,17 @@ Taken from assignment pages 2 and 3. Each item is ticked only with a pointer to 
 - **Checked:** 38 tests pass, the citation check passes, and the rules run offline on all 13 stored tracks. Clip C's next steps now name no false cause. The running app reads the skill from disk, so it serves the new drafts without a restart.
 - **Not done:** the coach has not run live on the fixed skill. Estimated from the measured call: about $0.14 for the common sample and about $0.19 for angled clip B, where the D33 drafts apply.
 - **Principle:** Fix Root Causes (the drafts named one reason's cause, so neutral drafts fix every reason at once, where a draft per reason would patch each). Encode Lessons in Structure (the page test).
+
+### D35. Live run 2: the coach credited a hip drive the app does not measure
+- **Run:** you approved one more live call. The common sample was uploaded fresh (job `3e676477b28d`, commit 91b2c3a, skill `220126737689`): $0.1465, 32.6 s, and the same verdicts and measurements as before. None of run 1's three faults came back.
+- **Credentials:** the app now runs on the API key in your shell profile, which the SDK uses instead of the `ant` sign-in. A free call showed both answer as the same organization. Run 1 used the sign-in. The app process that ran it had recorded "No Anthropic credentials are configured" on two jobs 27 minutes earlier, it was not restarted in between, and a running process cannot gain an environment variable.
+- **Review:** four read-only reviewers (numbers, pages, a lifter's reading, the coach's rules), each with a skeptic. 21 of 24 reports stood. The main fault: a next step said "Keep driving your hips straight up out of the bottom, as you did on both reps". The drive check sees only the hip-to-bar line turning more horizontal. With the hip pushed forward by up to half a thigh length during the drive, in a copy of the tracking, both reps still meet. The check's question and its "meets" draft made the same claim, so the page made it too. The other faults: a pass stated as fact ("your back angle held"), a promise that squatting deeper would settle depth, and a measured angle called unknown. EVIDENCE.md lists them with the smaller points.
+- **Chose:** fix the source, not the text.
+  - The questions of the bar, drive and heel checks now ask only what each measures. The drive measure says it does not track which way the hips move.
+  - The "meets" drafts on the app's tolerances say what was measured and credit nothing more.
+  - Depth gets its own "too close to call" draft, on the book's line, with no promise.
+  - Coach rule 3 states "say what was measured, where in the rep" in general, with two examples, and bans credit for a part of a standard the measure does not cover. Rule 4 attaches pages only to what the book says. Rule 5 separates "too close to call" from "not measured" and bans promises. Rule 6 covers the pose-model point and points the app places by assumption. Rule 7 spends next steps only on checks that did not meet, or where something would help.
+- **Mistake caught:** D34 made each check's general draft cause-neutral but missed that depth had no "too close to call" draft. A too-close depth finding fell back to filming advice and "so there is no doubt". The D33 test covered the bar only. It now covers every check with a threshold, and it caught one more draft that never said "too close to call" (back angle at the bottom).
+- **Checked:** 38 tests pass, the citation check passes, and the rules run offline on all 14 stored tracks. Two sentences the new rules may draw out pass the evidence check. The skill hash is now `8df6281ad171`.
+- **Not done:** the fixes have not run live. One more call on the common sample costs about $0.15. Two nits stay: a value stored to three places and shown to two prints 0.24 for 0.245012 (the verdict is the same), and "pose models" stays as the page's label.
+- **Principle:** Fix Root Causes (the coach repeated a claim the check's own question and draft made). Encode Lessons in Structure (one test over every check, where D33 tested one).

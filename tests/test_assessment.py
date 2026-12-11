@@ -255,12 +255,23 @@ def test_a_sign_in_that_ran_out_keeps_the_analysis_and_says_how_to_fix_it(tmp_pa
     assert r["counts"] == {"meets": 4, "does_not_meet": 2, "cannot_assess": 6}
 
 
-def test_a_check_too_close_to_call_does_not_blame_the_tracking(tmp_path):
-    def loosen(c):
-        c["bar_over_midfoot"]["rule"]["value"] = 0.25     # both reps become too close to call (README example)
-    f = finding(rules.assess(json.loads(FIXTURE.read_text()), edited_skill(tmp_path, loosen)), 1, "bar_over_midfoot")
-    assert f["reason"]["code"] == "too_close_to_call"
-    assert "too close" in f["feedback"] and "from this video" not in f["feedback"]
+def test_every_check_too_close_to_call_says_so_without_blaming_the_video(tmp_path):
+    rep1 = {f["criterion_id"]: f["measurement"]["value"]
+            for f in rules.assess(json.loads(FIXTURE.read_text()), rules.load_skill())["findings"] if f["rep"] == 1}
+
+    def threshold_on_the_reading(cs):
+        for cid, c in cs.items():
+            if c["rule"]["type"] in ("at_least", "at_most"):
+                c["rule"]["value"] = rep1[cid]
+            elif c["rule"]["type"] == "between":
+                c["rule"]["value"] = [rep1[cid], rep1[cid] + 1000]
+    result = rules.assess(json.loads(FIXTURE.read_text()), edited_skill(tmp_path, threshold_on_the_reading))
+    with_threshold = [c["id"] for c in rules.load_skill()["criteria"] if c["rule"]["type"] != "none"]
+    assert len(with_threshold) == 5
+    for cid in with_threshold:
+        f = finding(result, 1, cid)
+        assert f["reason"]["code"] == "too_close_to_call", cid
+        assert "too close" in f["feedback"] and "from this video" not in f["feedback"], cid
 
 
 def test_every_page_the_skills_own_text_cites_is_a_source_of_that_check():

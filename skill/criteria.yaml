@@ -89,12 +89,17 @@ criteria:
         Squat deeper. Sink until the crease of your hip is clearly below the top of your
         kneecap (p.15, Figure 2-1 on p.2), keeping your hips back and knees out (p.22).
       cannot_assess: >-
-        We could not tell whether you reached depth. Film from the side at hip height, and sink
-        until your hip crease is clearly below the top of your kneecap so there is no doubt (p.15).
+        We could not measure your depth from this video. Keep your hips and knees in frame, filmed
+        from the side with the camera at hip height. The standard is your hip crease below the top
+        of your kneecap (p.15).
+      too_close_to_call: >-
+        Whether you reached depth was too close to call: the likely range crosses the line where the
+        hip is level with the top of the kneecap (p.15). Sinking until your hip crease is clearly
+        below the top of your kneecap gives the app a better chance of a clear call.
 
   - id: bar_over_midfoot
     title: Bar over mid-foot
-    question: Did the bar travel straight up and down over the middle of the foot?
+    question: Did the bar move straight up and down, without drifting forward or back from where it started the rep?
     standard: >-
       Keep the bar vertically aligned with the middle of the foot, the balance point, through
       the whole rep. Mid-foot is halfway between the two ends of the sole. With light weights
@@ -179,7 +184,9 @@ criteria:
         The document says "about 45 degrees" (p.22). The app reads "about" as within 10 degrees;
         that band is the app's choice, not the document's.
     feedback:
-      meets: Your back angle at the bottom is close to the 45 degrees the document describes (p.22).
+      meets: >-
+        Your back angle at the bottom was inside the app's range for the document's "about 45
+        degrees" (p.22).
       does_not_meet: >-
         Aim for the bottom position on p.22: hips back, knees just a little in front of the toes,
         and the back inclined at about 45 degrees so the bar sits over mid-foot. A more upright
@@ -188,13 +195,13 @@ criteria:
         We could not measure your back angle at the bottom from this video. The document's bottom
         position has the back at about 45 degrees (p.22).
       too_close_to_call: >-
-        We could not tell whether your back angle at the bottom was inside the app's range. The
-        measurement is too uncertain, usually because the plate hides your shoulder in a side view.
+        Your back angle at the bottom was too close to the edge of the app's range to call either way.
+        The measurement is too uncertain, usually because the plate hides your shoulder in a side view.
         The document's bottom position has the back at about 45 degrees (p.22).
 
   - id: back_angle_drive
     title: Back angle on the way up
-    question: Did the hips drive straight up while the back angle held, without the chest falling forward?
+    question: Did the chest stay up out of the bottom, without the back angle becoming more horizontal?
     standard: >-
       Drive the hips straight up out of the bottom, not forward. The back angle during the drive
       up is critical; letting the chest flop forward lets the bar drift forward of mid-foot.
@@ -217,7 +224,7 @@ criteria:
       unit: deg
       description: >-
         How much more horizontal the hip-to-bar line became during the first half of the way up,
-        compared with the bottom.
+        compared with the bottom. It does not track which way the hips move.
       assumption: >-
         The bar sits at a fixed spot on the back, so the change in the hip-to-bar line follows
         the change in back angle even when the shoulder is hidden.
@@ -230,8 +237,9 @@ criteria:
         forward (p.32), but gives no number. 10 degrees is the app's tolerance.
     feedback:
       meets: >-
-        Your back angle changed by less than the app's tolerance out of the bottom. Keep driving your
-        hips straight up (pp.23, 32).
+        Your back angle became more horizontal by less than the app's tolerance in the first half of
+        the way up. The app does not track which way your hips move; the book's cue is to drive them
+        straight up, not forward (p.32).
       does_not_meet: >-
         Your chest fell forward as you came up. Drive your hips straight up, not forward, and keep
         the back angle you had at the bottom (pp.23, 32). Keeping your eyes on a spot on the floor
@@ -245,7 +253,7 @@ criteria:
 
   - id: heels_down
     title: Heels down
-    question: Did the feet stay flat, with the heels down?
+    question: Were the heels still down at the bottom of the rep?
     standard: The feet stay flat on the floor with the heels down throughout the squat.
     source:
       - page: 22
@@ -280,8 +288,8 @@ criteria:
         cannot rule out smaller ones.
     feedback:
       meets: >-
-        No heel rise was detected (the app cannot see rises smaller than about 4 cm). Keep your
-        weight balanced over the middle of your feet (p.32).
+        No heel rise beyond the app's tolerance was detected at the bottom; the app cannot rule out
+        a smaller rise. Balance your weight over the middle of your feet (p.32).
       does_not_meet: >-
         Your heels came up. Keep your feet flat and your weight balanced over mid-foot (pp.22, 32);
         sitting back with the hips, rather than pushing the knees forward, keeps the heels down.
