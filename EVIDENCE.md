@@ -256,10 +256,12 @@ A phone-style copy of the common sample was also uploaded: HEVC in a `.mov`, 60 
 
 The rule value of `bar_over_midfoot` was edited and the common sample re-assessed, using the cached tracking:
 
-| `rule.value` | Rep 1 (0.22 ± 0.06) | Rep 2 (0.24 ± 0.06) | Counts (meets, does not meet, cannot assess) |
+| `rule.value` | Rep 1 (0.221 ± 0.057) | Rep 2 (0.245 ± 0.056) | Counts (meets, does not meet, cannot assess) |
 |---|---|---|---|
 | 0.15 (shipped) | Does not meet | Does not meet | 4, 2, 6 |
 | 0.25 | Too close to call | Too close to call | 4, 0, 8 |
 | 0.30 | Meets | Too close to call | 5, 0, 7 |
+
+The header gives the values as stored; the page rounds them to 0.22 ± 0.06 and 0.24 ± 0.06. At 0.30, rep 2's range runs from 0.189 to 0.301, just over the limit, so it stays too close to call.
 
 The test suite checks the same behaviour: `test_assessment.py` edits a rule in a copy of the skill and asserts that the verdict on the cached track changes.

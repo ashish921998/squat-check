@@ -36,6 +36,7 @@ Running log for the squat analysis build. Each entry says what was decided, what
 | 11 Dec 09:34–09:35 | You approved a third live run. Run 3 on the common sample: $0.1700, the same verdicts (D36). |
 | 11 Dec 09:36–10:05 | Wording review in the background: four reviewers, four skeptics. Meanwhile: run 3's cost and comparison in the docs. |
 | 11 Dec 10:05–10:19 | 11 of 18 reports stood, all nits. Advisor review of the plan. Skill wording, a two-phrase check, tests and docs (D36). Commit. |
+| 11 Dec 10:19–10:24 | Restarted the app with the new code. Final advisor review: section 6 of EVIDENCE.md now gives the stored values, so its 0.30 row adds up. Commit. |
 
 ## Brief checklist
 
@@ -308,7 +309,7 @@ Taken from assignment pages 2 and 3. Each item is ticked only with a pointer to 
   - The depth drafts attach pages only to the book's words. The crease is in Figure 2-1 on p.2, "clearly" is the app's margin, and p.22 does not say "knees out".
   - Rule 3 asks for a pass to be given as the book's cue, not as something to keep doing. Rule 4 bans "only says".
   - The evidence check rejects "only says" and "as you did". Replayed on all three runs, it catches only reviewed faults.
-  - EVIDENCE.md prints rep 2's bar drift as the page does (0.24).
+  - EVIDENCE.md prints rep 2's bar drift as the page does (0.24). Section 6, where a limit sits at the edge of the range, gives the stored values.
 - **Rejected:** a check on "Keep" for passing cards. Replayed, it would have replaced 4 of 12 cards in every run, including cards two skeptics cleared.
 - **Not done:** no fourth live run. The D36 fixes are untested live, and on a new run some cards may show the built-in text. The rounding in code and the "pose models" label stay.
 - **Checked:** 40 tests pass, and the two new ones fail with the check switched off. The citation check passes. All 15 stored tracks run offline with no verdict changes. Skill hash `57a45be944a7`.
