@@ -32,6 +32,7 @@ Running log for the squat analysis build. Each entry says what was decided, what
 | 11 Dec 08:43–09:11 | Wording review in the background: four reviewers and four skeptics. Meanwhile: the cost table and a setup note. |
 | 11 Dec 09:11–09:19 | 21 of 24 reports stood. Triage, then an advisor review. |
 | 11 Dec 09:19–09:28 | Check questions, drafts and coach rules fixed, with one test for every too-close draft (D35). Docs. Commit. |
+| 11 Dec 09:28–09:30 | Advisor review of that commit: a grep that never ran, one report left out of the tally, and this review unlogged. Fixed. Commit. |
 
 ## Brief checklist
 
@@ -292,5 +293,5 @@ Taken from assignment pages 2 and 3. Each item is ticked only with a pointer to 
   - Coach rule 3 states "say what was measured, where in the rep" in general, with two examples, and bans credit for a part of a standard the measure does not cover. Rule 4 attaches pages only to what the book says. Rule 5 separates "too close to call" from "not measured" and bans promises. Rule 6 covers the pose-model point and points the app places by assumption. Rule 7 spends next steps only on checks that did not meet, or where something would help.
 - **Mistake caught:** D34 made each check's general draft cause-neutral but missed that depth had no "too close to call" draft. A too-close depth finding fell back to filming advice and "so there is no doubt". The D33 test covered the bar only. It now covers every check with a threshold, and it caught one more draft that never said "too close to call" (back angle at the bottom).
 - **Checked:** 38 tests pass, the citation check passes, and the rules run offline on all 14 stored tracks. Two sentences the new rules may draw out pass the evidence check. The skill hash is now `8df6281ad171`.
-- **Not done:** the fixes have not run live. One more call on the common sample costs about $0.15. Two nits stay: a value stored to three places and shown to two prints 0.24 for 0.245012 (the verdict is the same), and "pose models" stays as the page's label.
+- **Not done:** the fixes have not run live. One more call on the common sample costs about $0.15. Three nits stay: a value stored to three places and shown to two prints 0.24 for 0.245012 (the verdict is the same), "pose models" stays as the page's label, and "the book only says this angle is critical" was upheld by one reviewer and refuted by another.
 - **Principle:** Fix Root Causes (the coach repeated a claim the check's own question and draft made). Encode Lessons in Structure (one test over every check, where D33 tested one).

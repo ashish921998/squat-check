@@ -36,7 +36,7 @@ Page (app/static)  ── upload with progress ──►  FastAPI (app/main.py)
 
 ## Time
 
-The time box was 4 to 6 hours. Measured from the session clock (see the time log in [decisions.md](decisions.md)), the build took **about 2 h 40 min**: from about 18:45 to 21:25 IST. After you signed in, the live AI coach run, two reviews and the fixes took about 1 h 16 min more, from 21:45 to 23:01. The next morning, a second live run, its review and the fixes took about 51 min, from 08:37 to 09:28. Between 19:58 and 20:33, two background agents worked alongside the main session (see [AI_USAGE.md](AI_USAGE.md)), so the agent time is longer than the clock time.
+The time box was 4 to 6 hours. Measured from the session clock (see the time log in [decisions.md](decisions.md)), the build took **about 2 h 40 min**: from about 18:45 to 21:25 IST. After you signed in, the live AI coach run, two reviews and the fixes took about 1 h 16 min more, from 21:45 to 23:01. The next morning, a second live run, its review and the fixes took about 53 min, from 08:37 to 09:30. Between 19:58 and 20:33, two background agents worked alongside the main session (see [AI_USAGE.md](AI_USAGE.md)), so the agent time is longer than the clock time.
 
 ## Cost
 
