@@ -38,6 +38,7 @@ Running log for the squat analysis build. Each entry says what was decided, what
 | 11 Dec 10:05–10:19 | 11 of 18 reports stood, all nits. Advisor review of the plan. Skill wording, a two-phrase check, tests and docs (D36). Commit. |
 | 11 Dec 10:19–10:24 | Restarted the app with the new code. Final advisor review: section 6 of EVIDENCE.md now gives the stored values, so its 0.30 row adds up. Commit. |
 | 11 Dec 10:47–10:51 | You asked for a link to hand in. There is no remote yet. A fresh clone was checked first: one test needed the pose models, and the README did not say why the app runs locally. Both fixed (D37). Commit. |
+| 11 Dec 10:52–10:54 | You chose a public repository. Created it, pushed, and checked that GitHub has the same commit and all 36 files (D37). |
 
 ## Brief checklist
 
@@ -320,6 +321,6 @@ Taken from assignment pages 2 and 3. Each item is ticked only with a pointer to 
 - **Asked:** a link the reviewers can check out. The brief asks for the source repository, and accepts a local launch if the README explains why hosting is impractical.
 - **Found:** no remote, so no link yet. A fresh clone has 36 files and no broken links in the docs. One test failed there, because it needs the pose models that setup step 2 downloads. The README called the app local but did not say why, which D1 had promised.
 - **Chose:** that test now skips with "run scripts/fetch_models.sh first", the way the sample test already skips without the samples. The README has a short "Why it runs locally" section.
-- **Not done:** no repository is created yet. Pushing publishes the code and each commit's author name and email, so it waits for your choice.
+- **Shared:** you chose a public repository. It is https://github.com/ashish921998/squat-check, first pushed at commit c07ffc6.
 - **Checked:** all tests pass here. In a fresh clone they pass or skip, with each skip naming its setup step.
 - **Principle:** Prove It Works (a fresh clone, not this folder). Laziness Protocol (the existing skip pattern, not a new mechanism).
