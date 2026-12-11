@@ -1,6 +1,6 @@
 # Build note
 
-Squat check takes a side-view squat video, tracks the body and the bar, and checks each rep against rules taken from the reference chapter. Code computes every verdict. An optional AI coach only rewrites the words. Decision numbers (D1 to D38) refer to [decisions.md](decisions.md).
+Squat check takes a side-view squat video, tracks the body and the bar, and checks each rep against rules taken from the reference chapter. Code computes every verdict. An optional AI coach only rewrites the words. Decision numbers (D1 to D39) refer to [decisions.md](decisions.md).
 
 ## Architecture
 
@@ -51,7 +51,7 @@ The time box was 4 to 6 hours. Measured from the session clock (see the time log
 | B | 11.8 s | 352 | 10 s | 8.4 s |
 | C | 23.4 s | 586 | 17 s | 14.2 s |
 
-**Per video, AI coach (measured three times).** The common sample was run through the coach three times against the live API. Run 1 was after the build, with an `ant auth login` sign-in (job `747f01883f91`, commit 2db05b4). Run 2 was after the coach's rules were fixed, with the API key from the shell profile (job `3e676477b28d`, commit 91b2c3a). Run 3 tested the next round of fixes, with the same key (job `0d5d8823e2ca`, commit cce3a62). All three bill the same organization.
+**Per video, AI coach (measured four times).** The common sample was run through the coach four times against the live API. Run 1 was after the build, with an `ant auth login` sign-in (job `747f01883f91`, commit 2db05b4). Run 2 was after the coach's rules were fixed, with the API key from the shell profile (job `3e676477b28d`, commit 91b2c3a). Run 3 tested the next round of fixes, with the same key (job `0d5d8823e2ca`, commit cce3a62). All three bill the same organization.
 
 | Part of the call | Price per million | Run 1 tokens | Run 1 cost | Run 2 tokens | Run 2 cost | Run 3 tokens | Run 3 cost |
 |---|---|---|---|---|---|---|---|
@@ -64,7 +64,9 @@ Parts are rounded to $0.0001, so run 2's parts add to $0.1464. Run 2 cost 10% mo
 
 Run 3 cost 16% more than run 2, above the estimate of about $0.15 made before it. The skill grew by 465 tokens (D35's rules and drafts) and the output by 1,036 tokens. The visible text grew by only 151 characters (2%), so most of the rise was probably the model's thinking (inferred: the app keeps only the text).
 
-The coach step took 32.1 s, 32.6 s and 40.0 s in runs 1 to 3, so the video took 40 to 47 s from upload to result instead of 8 s. Each call records its tokens and cost in `result.json` (`agent.usage` and `agent.cost_usd`).
+Run 4 was the first live run of the D36 skill (job `6d5eeda445b5`, skill `57a45be944a7`, commit 330db45): **$0.1855** for the upload, with 7,124 input tokens and 8,381 written to the cache. It kept the same verdicts and no coach text was rejected. A Re-assess five minutes later, with the skill unchanged, read the skill from the cache and cost **$0.1643**, most of it the 6,708 output tokens. So budget about $0.19 per upload of the common sample with the current skill (D39).
+
+The coach step took 32.1 s, 32.6 s and 40.0 s in runs 1 to 3 (47 s and 52 s in run 4 and its re-assess), so the video took 40 to 47 s from upload to result instead of 8 s. Each call records its tokens and cost in `result.json` (`agent.usage` and `agent.cost_usd`).
 
 - **Re-assess within five minutes, with the skill unchanged (estimate).** The skill is then read from the cache at $0.20 per million tokens, which saves about $0.03. A re-assess after a rule edit pays the cache write again, because the cached text changed.
 - **Longer clips (estimate).** Input grows with the evidence and output with the number of findings. Scaled from run 1, clip A would cost about $0.37: its evidence is 3.2 times larger and it has 42 findings, not 12.
@@ -92,6 +94,6 @@ The coach step took 32.1 s, 32.6 s and 40.0 s in runs 1 to 3, so the video took 
 - **On angled views, the bar's offset from mid-foot is unreliable.** On clip B it reads as behind mid-foot while the drift reads as forward. The page labels the offset as an estimate, and no verdict uses it.
 - **Small heel rises cannot be ruled out.** The measurement resolves about ±0.1 foot lengths, so rises under 0.15 foot lengths pass (D22).
 - **Knee position is measured but not judged.** The document gives no limit for it.
-- **The AI coach has run live three times, all on the common sample.** Each run is reviewed in [EVIDENCE.md](EVIDENCE.md), and each review's faults were fixed at the source (D32 to D36). Run 3's review found only small wording points. The D36 fixes have not run live. The cost on longer clips is scaled from run 1, not measured.
+- **The AI coach has run live four times, all on the common sample.** Each run is reviewed in [EVIDENCE.md](EVIDENCE.md), and each review's faults were fixed at the source (D32 to D36). Run 3's review found only small wording points. The D36 fixes have not run live. The cost on longer clips is scaled from run 1, not measured.
 - **The evidence check catches invented numbers and pages, and two phrasings the reviews flagged ("only says" and "as you did").** It does not check meaning otherwise: a wrong claim built from correct numbers passes it. That is why the live text was also reviewed.
 - **One lifter.** The pose model tracks one person. A second person in the frame can take the track.

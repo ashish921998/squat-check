@@ -36,7 +36,7 @@ const VERDICT = {
 };
 const BASIS_LABEL = {
   document: "Standard from the book",
-  app_tolerance: "App’s own tolerance, the book gives no number",
+  app_tolerance: "App’s own tolerance",
   none: "The book gives no measurable limit",
 };
 const COMPONENT_LABEL = {

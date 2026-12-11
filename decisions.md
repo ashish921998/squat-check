@@ -40,6 +40,7 @@ Running log for the squat analysis build. Each entry says what was decided, what
 | 11 Dec 10:47–10:51 | You asked for a link to hand in. There is no remote yet. A fresh clone was checked first: one test needed the pose models, and the README did not say why the app runs locally. Both fixed (D37). Commit. |
 | 11 Dec 10:52–10:54 | You chose a public repository. Created it, pushed, and checked that GitHub has the same commit and all 36 files (D37). |
 | 11 Dec 11:17–11:36 | You asked about hosting. Vercel ruled out, Railway chosen after your sign-in. Dockerfile, build with the tests inside, live test with two clips (D38). Docs, commit, push. |
+| 11 Dec 16:12–16:35 | You asked to see a result. Run 4 on the common sample with the coach on: $0.1855, then a Re-assess at $0.1643. One page label fixed, cost figures updated (D39). |
 
 ## Brief checklist
 
@@ -63,7 +64,7 @@ Taken from assignment pages 2 and 3. Each item is ticked only with a pointer to 
 - [x] Assess: each finding is meets / does not meet / cannot assess. *D10.*
 - [x] Assess: each finding has a timestamp or frame, the measurement where relevant, and a short explanation. *`frame` and timestamp button, `measurement`, `explanation`.*
 - [x] Assess: each finding has actionable feedback grounded in the standard, plus the uncertainty. *Feedback cites pages; each card has an uncertainty table naming each term.*
-- [x] Assess: no threshold of ours is presented as a document requirement. *`basis: app_tolerance`, shown as "App's own tolerance, the book gives no number". D12, D22.*
+- [x] Assess: no threshold of ours is presented as a document requirement. *`basis: app_tolerance`, shown as "App's own tolerance", with a note on what the book does say. D12, D22, D39.*
 - [x] Assess: behaviour is explained when the document or the video lacks the information. *Reason codes no_standard, missing_input, wrong_view, untrackable_rep, bar_not_tracked, bar_not_visible, rep_incomplete, too_close_to_call, each with a message.*
 - [x] UX: clear overall summary; a non-technical user sees what happened, where the evidence is and what to do next. *Summary, "What to do next", timestamp buttons into the video.*
 - [x] UX: upload, analysis, annotation and feedback run on a newly uploaded video. *Browser uploads, and four uploads through the API on a fresh clone. D28.*
@@ -333,3 +334,11 @@ Taken from assignment pages 2 and 3. Each item is ticked only with a pointer to 
 - **Checked:** the build passed with 39 tests on Linux. On the live link, the common sample gave the same verdict on every check as locally, with rep bottoms at 2.13 s and 6.30 s (6.27 s locally), in about 28 s. Clip A finished in about 120 s with 5 possible reps, all untrackable, where a Mac finds 7. No coach call was made.
 - **Not done:** uploads larger than clip A's 12 MB were not tried on the live link. Results there are lost on restart. The server is always on and bills Railway usage until the project is removed.
 - **Principle:** Laziness Protocol (package the existing server rather than rebuild it for serverless). Prove It Works (the tests run in the Linux build, and the live link was checked against local results).
+
+### D39. Fix one page label, and record the fourth live run
+- **Asked:** you uploaded the common sample with the coach on to see the result, and asked to fix two things it showed.
+- **Run:** job `6d5eeda445b5` on skill `57a45be944a7`, the first live run of the D36 fixes. $0.1855, the same verdicts (4, 2, 6), and no coach text rejected. A Re-assess five minutes later cost $0.1643.
+- **Fixed:** the page labelled every `app_tolerance` rule "App's own tolerance, the book gives no number". For the back angle at the bottom that is wrong: the book says "about 45 degrees" (p.22), and only the band of ±10° is the app's. The label is now "App's own tolerance". The rule note under it already says what the book gives for each check.
+- **Updated:** the cost figures, from $0.13 to $0.17 per call to about $0.19 for the common sample with the current skill.
+- **Not done:** the live run was not reviewed card by card as runs 1 to 3 were.
+- **Principle:** Fix Root Causes (one label shared by five rules, fixed once). Prove It Works (a live run, then the page re-checked).

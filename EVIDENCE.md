@@ -3,7 +3,7 @@
 ## How this evidence was made
 
 - **Code.** Commit `e9b491f`, installed in a fresh clone from `requirements.txt`.
-- **AI coach.** Off for these runs, so the page shows the skill's own text. Section 1 ends with three live runs of the coach on the common sample.
+- **AI coach.** Off for these runs, so the page shows the skill's own text. Section 1 ends with three reviewed live runs of the coach on the common sample. A fourth, on the D36 skill, is recorded in BUILD_NOTE.md and D39.
 - **Clips.** Downloaded with `scripts/fetch_samples.sh`, then uploaded through the app's API (`POST /api/jobs`), the same call the page makes.
 - **Images.** Made from each job's files with `scripts/evidence_frames.py`.
 - **Reproducing it.** YouTube can serve a different encode later. The SHA-256 hashes below let you check that you have the same files. Section 3 shows what a different encode changes.
