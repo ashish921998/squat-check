@@ -1,0 +1,11 @@
+.git
+.venv
+.env
+.claude
+data
+samples
+reference
+models/*.task
+**/__pycache__
+.pytest_cache
+.DS_Store
