@@ -28,18 +28,6 @@ pipeline.DATA.mkdir(parents=True, exist_ok=True)
 pipeline.mark_interrupted()
 
 
-@app.middleware("http")
-async def limit_upload(request: Request, call_next):
-    """Refuse an oversized upload from its declared length, before any of it is written to disk."""
-    if request.method == "POST" and request.url.path == "/api/jobs":
-        length = request.headers.get("content-length", "")
-        if not length.isdigit():
-            return JSONResponse({"detail": "The upload must state its size."}, status_code=411)
-        if int(length) > MAX_UPLOAD_MB * 1024 * 1024 + 64 * 1024:   # 64 KB for the form's own fields
-            return JSONResponse({"detail": f"The file is larger than {MAX_UPLOAD_MB} MB. Please trim or compress it."}, status_code=413)
-    return await call_next(request)
-
-
 @app.get("/")
 def index():
     return FileResponse(STATIC / "index.html")
@@ -52,7 +40,7 @@ def config():
             "min_seconds": video.MIN_SECONDS, "max_seconds": video.MAX_SECONDS}
 
 
-@app.post("/api/jobs")
+@app.post("/api/jobs", max_body_size=MAX_UPLOAD_MB * 1024 * 1024 + 64 * 1024)   # counts bytes as read, before any reach disk
 async def create_job(file: UploadFile):
     ext = Path(file.filename or "").suffix.lower()
     if ext not in FORMATS:

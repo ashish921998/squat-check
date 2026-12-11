@@ -32,11 +32,10 @@ def test_non_video_upload_is_refused_with_a_message(client):
     assert r.status_code == 400 and "video" in r.json()["detail"]
 
 
-def test_an_oversized_upload_is_refused_before_it_is_saved(client, tmp_path, monkeypatch):
-    from app import main
-    monkeypatch.setattr(main, "MAX_UPLOAD_MB", 0)
-    r = client.post("/api/jobs", files={"file": ("big.mp4", b"x" * 200_000, "video/mp4")})
-    assert r.status_code == 413 and "larger than" in r.json()["detail"]
+def test_an_oversized_upload_is_refused_before_it_is_saved(client, tmp_path):
+    r = client.post("/api/jobs", content=b"x" * 1000,
+                    headers={"content-type": "multipart/form-data; boundary=x", "content-length": str(400 * 1024 * 1024)})
+    assert r.status_code == 413
     assert not list(tmp_path.glob("jobs/*"))
 
 

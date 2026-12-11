@@ -23,7 +23,7 @@ The user answered four questions when asked: Claude as the AI coach, local git c
 | Check the second live run's wording (job `3e676477b28d`) | A workflow of four read-only reviewers on Claude Opus (numbers, pages, a lifter's reading, the coach's rules), each paired with a skeptic | 24 reports, 3 refuted. The 21 that stood came down to four faults and three smaller points, fixed at the source (D35). Three nits were left, one of them split between reviewers. |
 | Check the third live run's wording (job `0d5d8823e2ca`) | The same workflow of four reviewers and four skeptics | 18 reports, 7 refuted. The 11 that stood were all nits, fixed at the source or left (D36). |
 
-Codex was available but was not used.
+Codex was not used during the build. Before submission, the user ran one read-only review of the whole repository in the Codex app, with a prompt the main agent wrote. Each of its 15 findings was checked against the code, and reproduced where possible, before anything changed. 14 were fixed and 1 was left, with the reason (D40).
 
 ## What was checked, and how
 
