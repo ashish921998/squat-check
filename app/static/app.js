@@ -271,7 +271,8 @@ function route() {
 function seek(t) {
   const v = $("player");
   if (typeof t !== "number") return;
-  v.currentTime = t;
+  const fps = state.job && state.job.result && state.job.result.video.fps;
+  v.currentTime = fps ? t + 0.5 / fps : t;   // aim at the middle of the frame: times are rounded to 0.01 s
   v.pause();
   v.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }

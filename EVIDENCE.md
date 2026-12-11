@@ -178,7 +178,7 @@ The summary and next steps from run 3:
 - **Wording from the skill itself.** The summary's "your back angle became more horizontal by less than the app's tolerance" copies coach rule 3's example, but noise alone gives this reading a small positive value. A next step attached p.15 to "clearly below", the app's margin, as the depth drafts did.
 - **Left as they are.** The rounding of 0.245012 to 0.24 (this file now prints what the page prints) and the "pose models" label.
 
-These are fixed at the source in D36 and have not been run live. The drafts and rule 3 now say what was measured without a direction, give a pass as the book's cue rather than "keep", and attach pages only to the book's words. The evidence check now also rejects "only says" and "as you did". Replayed on all three runs, that would have replaced only reviewed faults: one card in each of runs 2 and 3, and run 2's summary. A check on "Keep" was not added, because it would have replaced 4 of the 12 cards in every run so far.
+These are fixed at the source in D36. Run 4 used those fixes (D39), but its text was not reviewed card by card. The drafts and rule 3 now say what was measured without a direction, give a pass as the book's cue rather than "keep", and attach pages only to the book's words. The evidence check now also rejects "only says" and "as you did". Replayed on all three runs, that would have replaced only reviewed faults: one card in each of runs 2 and 3, and run 2's summary. A check on "Keep" was not added, because it would have replaced 4 of the 12 cards in every run so far.
 
 ## 2. Clip A: a difficult real-world set
 
@@ -221,7 +221,7 @@ B is a rendered tutorial filmed about 34° off side-on. The view check flags it 
 
 On the lower-bitrate copy, reps 2 and 3 cleared the line by only 0.09° and 0.04°. A "does not meet" that close to the line deserves little weight, so treat B's depth verdicts as edge cases.
 
-**On this angled view, the offset from mid-foot is unreliable.** At the bottom it reads as 0.40 to 0.45 foot lengths behind mid-foot, while the drift reads as forward. The page labels the offset as an estimate, and no verdict uses it (D12).
+**On this angled view, the offset from mid-foot is unreliable.** At the bottom it reads as 0.40 to 0.45 foot lengths behind mid-foot, while the drift reads as forward. The offset is kept in `result.json` as an estimate only. The page does not show it, and no verdict uses it (D12).
 
 ## 4. Clip C: an unsuitable rear view
 
@@ -229,7 +229,7 @@ On the lower-bitrate copy, reps 2 and 3 cleared the line by only 0.09° and 0.04
 
 C is filmed from behind, with cuts to close-ups.
 
-- **View check.** It gives 90° from side-on, so all 24 checks say "cannot assess: wrong view". The page shows a red banner explaining that the video does not look like a side view.
+- **View check.** It gives 90° from side-on, so the 18 checks on reps 1, 2 and 4 say "cannot assess: wrong view". The 6 checks on rep 3 say the rep could not be tracked. The page shows a red banner explaining that the video does not look like a side view.
 - **Rep 3** falls on a cut to a different shot and is marked untrackable.
 - **Bar.** The only round candidate could not be followed with confidence and was not used. Before the tracker fix, an earlier version accepted the lifter's back as the plate (D19, D24).
 - **Summary on the page:**

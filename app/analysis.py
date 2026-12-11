@@ -18,6 +18,9 @@ class Track:
         self.P = {j: np.array(v, float) for j, v in t["points"].items()}
         self.A = {j: np.array(v, float) for j, v in t["points_alt"].items()}
         self.S = {j: np.array(v, object) for j, v in t["status"].items()}
+        for j, st in self.S.items():   # a point out of the frame or not found has no usable position
+            self.P[j][st == "m"] = np.nan
+            self.A[j][st == "m"] = np.nan
         self.bar = np.array(t["bar"], float)
         self.bar_st = np.array(t["bar_status"], object)
         sc = t["scale"]
@@ -261,9 +264,10 @@ def m_back_angle_loss(track, rep, em, params, psi):
         return math.degrees(math.atan2(hip[1] - bar[1], abs(bar[0] - hip[0])))
 
     bottom = [k for k in _window(rep, track.n) if _bar_ok(track, k) and track.S["hip"][k] != "m"]
-    up = [k for k in range(b, b + (e - b) // 2 + 1) if _bar_ok(track, k) and track.S["hip"][k] != "m"]
-    if not bottom or len(up) < 3:
-        return _unavailable("missing_input", "The hips or the bar could not be followed on the way up.", b)
+    span = range(b, b + (e - b) // 2 + 1)
+    up = [k for k in span if _bar_ok(track, k) and track.S["hip"][k] != "m"]
+    if not bottom or len(up) < max(3, 0.6 * len(span)):
+        return _unavailable("missing_input", "The hips or the bar could not be followed for most of the way up.", b)
     a0, a0_alt = _median([ang(track.P, k) for k in bottom]), _median([ang(track.A, k) for k in bottom])
     angles = np.array([ang(track.P, k) for k in up])
     alt = np.array([ang(track.A, k) for k in up])
@@ -345,7 +349,10 @@ def measure(track_json, skill):
             if not rep["trackable"]:
                 per[c["id"]] = _unavailable("untrackable_rep", "This rep could not be tracked reliably: " + "; ".join(rep["issues"]) + ".", rep["bottom"])
                 continue
-            if view["class"] in ("not_side", "unknown") and c["side_view"]["assessable"]:
+            if not c["side_view"]["assessable"]:
+                per[c["id"]] = _unavailable("wrong_view", "The skill marks this check as not measurable from a side view, so it was not taken.", rep["bottom"])
+                continue
+            if view["class"] in ("not_side", "unknown"):
                 why = ("The video does not look like a side view" if view["class"] == "not_side"
                        else "The camera angle could not be checked, because both hips were never in the frame together")
                 per[c["id"]] = _unavailable("wrong_view", why + ", so this side-view measurement was not taken.", rep["bottom"])

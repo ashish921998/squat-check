@@ -7,6 +7,8 @@ MAX_SECONDS = 60
 MIN_SECONDS = 1.5
 MAX_FPS = 30
 MAX_SIDE = 1280
+# only plain video containers, read from the local file: a playlist or concat file renamed .mp4 is refused
+SAFE_INPUT = ["-protocol_whitelist", "file", "-format_whitelist", "mov,matroska,avi"]
 
 
 class VideoError(Exception):
@@ -14,10 +16,13 @@ class VideoError(Exception):
 
 
 def probe(path):
-    out = subprocess.run(
-        ["ffprobe", "-v", "error", "-select_streams", "v:0",
-         "-show_entries", "stream=width,height,avg_frame_rate:format=duration", "-of", "json", str(path)],
-        capture_output=True, text=True)
+    try:
+        out = subprocess.run(
+            ["ffprobe", "-v", "error", *SAFE_INPUT, "-select_streams", "v:0",
+             "-show_entries", "stream=width,height,avg_frame_rate:format=duration", "-of", "json", str(path)],
+            capture_output=True, text=True, timeout=60)
+    except subprocess.TimeoutExpired:
+        raise VideoError("Reading this file took too long. Try an MP4 or MOV straight from your phone.") from None
     info = json.loads(out.stdout or "{}")
     if out.returncode or not info.get("streams"):
         raise VideoError("We couldn't read a video stream from this file. Try an MP4 or MOV straight from your phone.")
@@ -37,12 +42,16 @@ def normalise(src, dst):
     filters = []
     if p["fps"] > MAX_FPS + 0.5:
         filters.append(f"fps={MAX_FPS}")
-    # applied after ffmpeg's autorotate, so iw/ih are the displayed size
-    filters.append(f"scale='if(gte(iw,ih),min({MAX_SIDE},iw),-2)':'if(gte(iw,ih),-2,min({MAX_SIDE},ih))'")
-    run = subprocess.run(
-        ["ffmpeg", "-v", "error", "-y", "-i", str(src), "-an", "-vf", ",".join(filters),
-         "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", str(dst)],
-        capture_output=True, text=True)
+    # applied after ffmpeg's autorotate, so iw/ih are the displayed size; both sides even, as yuv420p H.264 needs
+    filters.append(f"scale='if(gte(iw,ih),trunc(min({MAX_SIDE},iw)/2)*2,-2)':'if(gte(iw,ih),-2,trunc(min({MAX_SIDE},ih)/2)*2)'")
+    try:
+        run = subprocess.run(
+            ["ffmpeg", "-v", "error", "-y", *SAFE_INPUT, "-i", str(src), "-an", "-vf", ",".join(filters),
+             "-t", str(MAX_SECONDS + 0.5),   # the header's duration can be wrong; never decode more than this
+             "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", str(dst)],
+            capture_output=True, text=True, timeout=600)
+    except subprocess.TimeoutExpired:
+        raise VideoError("Converting this video took too long. Try a shorter clip, or export it as MP4 (H.264).") from None
     if run.returncode:
         raise VideoError("We couldn't decode this video. Try exporting it as MP4 (H.264).")
     return probe(dst)

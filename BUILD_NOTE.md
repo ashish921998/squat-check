@@ -1,6 +1,6 @@
 # Build note
 
-Squat check takes a side-view squat video, tracks the body and the bar, and checks each rep against rules taken from the reference chapter. Code computes every verdict. An optional AI coach only rewrites the words. Decision numbers (D1 to D39) refer to [decisions.md](decisions.md).
+Squat check takes a side-view squat video, tracks the body and the bar, and checks each rep against rules taken from the reference chapter. Code computes every verdict. An optional AI coach only rewrites the words. Decision numbers (D1 to D40) refer to [decisions.md](decisions.md).
 
 ## Architecture
 
@@ -36,7 +36,7 @@ Page (app/static)  ── upload with progress ──►  FastAPI (app/main.py)
 
 ## Time
 
-The time box was 4 to 6 hours. Measured from the session clock (see the time log in [decisions.md](decisions.md)), the build took **about 2 h 40 min**: from about 18:45 to 21:25 IST. After you signed in, the live AI coach run, two reviews and the fixes took about 1 h 16 min more, from 21:45 to 23:01. The next morning, a second live run, its review and the fixes took about 53 min, from 08:37 to 09:30. A third live run, to test those fixes, and its review took about 50 min, from 09:34 to 10:24. Between 19:58 and 20:33, two background agents worked alongside the main session (see [AI_USAGE.md](AI_USAGE.md)), so the agent time is longer than the clock time.
+The time box was 4 to 6 hours. Measured from the session clock (see the time log in [decisions.md](decisions.md)), the build took **about 2 h 40 min**: from about 18:45 to 21:25 IST. After you signed in, the live AI coach run, two reviews and the fixes took about 1 h 16 min more, from 21:45 to 23:01. The next morning, a second live run, its review and the fixes took about 53 min, from 08:37 to 09:30. A third live run, to test those fixes, and its review took about 50 min, from 09:34 to 10:24. After that came a fresh-clone check and the public repository (7 min), hosting on Railway (19 min), a fourth live run (23 min), and a fix pass after a Codex review of the repository (about 10 min, D40). In all, the logged work is **about 6 h 40 min**, over the 4 to 6 hour box. Everything after the first 2 h 40 min was review, live runs, hosting and fixes. Between 19:58 and 20:33, two background agents worked alongside the main session (see [AI_USAGE.md](AI_USAGE.md)), so the agent time is longer than the clock time.
 
 ## Cost
 
@@ -91,9 +91,9 @@ The coach step took 32.1 s, 32.6 s and 40.0 s in runs 1 to 3 (47 s and 52 s in r
 - **Thin margin against a false bar.** Anything on the torso moves with the hip, so it passes the hip-correlation check. Only the rim-support threshold of 0.91 separates real plates (0.917 or more) from the lifter's back (0.875 or less), and that margin was measured on four clips (D19, D24).
 - **Rep counts on poor footage.** On clip A, a 5-rep set where the hip disappears behind the rack, the app reports 7 possible reps. All 7 are marked untrackable and get no verdicts, but the count is wrong (D21).
 - **Verdicts near a threshold can change with the encode.** A higher-bitrate copy of clip B moved rep 2's depth from "does not meet" to "too close to call" (D28).
-- **On angled views, the bar's offset from mid-foot is unreliable.** On clip B it reads as behind mid-foot while the drift reads as forward. The page labels the offset as an estimate, and no verdict uses it.
+- **On angled views, the bar's offset from mid-foot is unreliable.** On clip B it reads as behind mid-foot while the drift reads as forward. The offset is kept in `result.json` as an estimate only. The page does not show it, and no verdict uses it.
 - **Small heel rises cannot be ruled out.** The measurement resolves about ±0.1 foot lengths, so rises under 0.15 foot lengths pass (D22).
 - **Knee position is measured but not judged.** The document gives no limit for it.
-- **The AI coach has run live four times, all on the common sample.** Each run is reviewed in [EVIDENCE.md](EVIDENCE.md), and each review's faults were fixed at the source (D32 to D36). Run 3's review found only small wording points. The D36 fixes have not run live. The cost on longer clips is scaled from run 1, not measured.
+- **The AI coach has run live on four uploads and one re-assess, all on the common sample.** Runs 1 to 3 are reviewed in [EVIDENCE.md](EVIDENCE.md), and each review's faults were fixed at the source (D32 to D36). Run 3's review found only small wording points. Run 4 used the D36 fixes and gave the same verdicts, but its text was not reviewed card by card (D39). The cost on longer clips is scaled from run 1, not measured.
 - **The evidence check catches invented numbers and pages, and two phrasings the reviews flagged ("only says" and "as you did").** It does not check meaning otherwise: a wrong claim built from correct numbers passes it. That is why the live text was also reviewed.
 - **One lifter.** The pose model tracks one person. A second person in the frame can take the track.

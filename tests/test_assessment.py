@@ -265,6 +265,9 @@ def test_a_camera_angle_that_cannot_be_checked_is_not_assumed_side_on(tmp_path, 
     ("metric: bar_drift", "metric: bar_drfit", "bar_drfit"),
     ("observed_point: 0.02", "observed_point: two percent", "observed_point"),
     ("      too_close_to_call: >-\n        The bar's", "      too_close_to_cal: >-\n        The bar's", "feedback.too_close_to_cal is not"),
+    ("  camera_roll_deg: 1.0", "  camera_rol_deg: 1.0", "error_model.camera_roll_deg is missing"),
+    ("    reject_above_deg: 45", "    reject_above: 45", "video_requirements.view.reject_above_deg is missing"),
+    ("metric: heel_rise\n      unit: foot", "metric: heel_rise\n      unit: feet", "measure.unit must be one of"),
 ])
 def test_a_skill_edit_that_cannot_work_is_refused_with_the_field_named(tmp_path, old, new, named):
     text = (rules.SKILL_DIR / "criteria.yaml").read_text()
@@ -273,6 +276,29 @@ def test_a_skill_edit_that_cannot_work_is_refused_with_the_field_named(tmp_path,
     (tmp_path / "criteria.yaml").write_text(text.replace(old, new))
     with pytest.raises(rules.SkillError, match=named):
         rules.load_skill(tmp_path)
+
+
+def test_evidence_that_is_missing_never_earns_a_pass():
+    track = json.loads(FIXTURE.read_text())          # rep 1: start 17, bottom 64, end 103
+    for k in range(67, 104):                          # the bar is lost 3 frames into the drive up
+        track["bar_status"][k] = "m"
+    for k in range(0, 31):                            # both feet are out of the frame as the rep starts
+        for j in ("heel", "toe"):
+            track["status"][j][k] = "m"
+            track["points"][j][k][1] = track["points_alt"][j][k][1] = 5000.0
+    r = rules.assess(track, rules.load_skill())
+    for cid in ("back_angle_drive", "heels_down"):
+        f = finding(r, 1, cid)
+        assert (f["verdict"], f["reason"]["code"]) == ("cannot_assess", "missing_input"), cid
+
+
+def test_a_check_the_skill_marks_unmeasurable_from_the_side_is_not_measured(tmp_path):
+    def off(c):
+        c["heels_down"]["side_view"]["assessable"] = False
+    r = rules.assess(json.loads(FIXTURE.read_text()), edited_skill(tmp_path, off))
+    f = finding(r, 1, "heels_down")
+    assert (f["verdict"], f["reason"]["code"]) == ("cannot_assess", "wrong_view")
+    assert finding(r, 1, "back_angle_drive")["verdict"] == "meets"
 
 
 def test_a_sign_in_that_ran_out_keeps_the_analysis_and_says_how_to_fix_it(tmp_path, monkeypatch):

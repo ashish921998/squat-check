@@ -41,6 +41,7 @@ Running log for the squat analysis build. Each entry says what was decided, what
 | 11 Dec 10:52–10:54 | You chose a public repository. Created it, pushed, and checked that GitHub has the same commit and all 36 files (D37). |
 | 11 Dec 11:17–11:36 | You asked about hosting. Vercel ruled out, Railway chosen after your sign-in. Dockerfile, build with the tests inside, live test with two clips (D38). Docs, commit, push. |
 | 11 Dec 16:12–16:35 | You asked to see a result. Run 4 on the common sample with the coach on: $0.1855, then a Re-assess at $0.1643. One page label fixed, cost figures updated (D39). |
+| 11 Dec ~16:36–16:46 | You brought back a Codex review of the whole repository. Each finding checked and reproduced, 11 code and skill fixes with tests, docs corrected (D40). Commit, push, redeploy. |
 
 ## Brief checklist
 
@@ -342,3 +343,21 @@ Taken from assignment pages 2 and 3. Each item is ticked only with a pointer to 
 - **Updated:** the cost figures, from $0.13 to $0.17 per call to about $0.19 for the common sample with the current skill.
 - **Not done:** the live run was not reviewed card by card as runs 1 to 3 were.
 - **Principle:** Fix Root Causes (one label shared by five rules, fixed once). Prove It Works (a live run, then the page re-checked).
+
+### D40. Fix what a read-only Codex review of the whole repository found
+- **Asked:** you had the Codex app review the repository before submitting, and brought back 15 findings. Each was checked against the code, and reproduced where it could be, before anything changed.
+- **Fixed, code:**
+  - An oversized upload was written to disk in full before the size check ran. The server now refuses it from its declared length before reading it (413), and refuses an upload that does not state its length (411). A test covers it.
+  - ffmpeg trusted the file's header and had no time limit. It now decodes at most 60.5 s, times out, and reads only MP4/MOV, Matroska/WebM and AVI from the local file. A playlist or concat file renamed `.mp4` was already refused before this change, so this is a second guard.
+  - A video narrower than 1280 px with an odd width (321 × 239) failed to convert. Output sides are now rounded to even numbers.
+  - Missing evidence could earn "meets". A point out of the frame kept its last position, so the heel check used off-screen feet at the start of a rep, and the drive check passed on 3 frames of bar. Positions of missing points are now blank, and the drive check needs the bar and hips for most of the way up. A test reproduces both cases; it failed before the fix.
+  - A check marked `side_view.assessable: false` was still measured. It now says "cannot assess" with the reason.
+  - Deleting a required `error_model` or view key, or misspelling a unit, passed validation and failed later with a generic error. The skill is now refused with the field named, like other bad edits.
+  - Two re-assessments of one job at once shared one temporary file, so one could fail. Each write now uses its own temporary file. 40 at once ran without an error.
+  - The timestamp buttons jumped to the frame before the measured one, because times are rounded to 0.01 s. They now land on the measured frame (checked in the browser: frame 64).
+- **Fixed, skill text:** the drift feedback said the bar "drifted away from mid-foot", but the app measures movement from where the rep started. Three rule notes repeated their own numbers (0.15, 10 degrees), so editing the rule left a stale note on the card, as the README's own rule-change example would show. The notes now describe the rule without the number.
+- **Fixed, docs:** the live-run counts now agree everywhere (four uploads and one re-assess, three reviewed). The mid-foot offset is described as recorded, not shown, since the page never showed it. Clip C's 24 checks are 18 wrong-view and 6 untrackable. The citation check takes the PDF path directly. The time account now gives the full total.
+- **Checked:** 46 tests pass. Re-assessing all 16 cached tracks gives the same verdicts and values as before. 0 citations fail.
+- **Not changed:** depth uses "at least 0" and Codex asked for "above 0". A measured range whose low end is exactly 0.000 is possible only at the rounding limit, so this was left.
+- **Not done:** the coach has not run live on the reworded skill. Run 4's text, on the previous wording, is the latest live evidence.
+- **Principle:** Fix Root Causes (blank the positions of missing points once in the track, rather than a guard in each check). Prove It Works (each code fix has a reproduction or a test, and the cached tracks were re-run to show no verdict moved).

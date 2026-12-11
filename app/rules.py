@@ -13,6 +13,8 @@ from app import analysis
 
 SKILL_DIR = Path(__file__).resolve().parent.parent / "skill"
 RULE_TYPES = {"at_least", "at_most", "between", "none"}
+ERROR_MODEL_KEYS = ("observed_point", "estimated_point", "bar_centre", "camera_roll_deg")   # read by app/analysis.py
+VIEW_KEYS = ("hip_width_to_thigh", "warn_above_deg", "reject_above_deg")
 
 # why a finding could not be assessed, grouped the way the UI explains it
 REASON_GROUP = {
@@ -66,6 +68,8 @@ def _validate(skill):
                 assert key in c, f"criterion '{cid}' has no '{key}'"
             assert c["source"] and all("page" in s and "key_phrase" in s for s in c["source"]), f"criterion '{cid}' needs sources with page and key_phrase"
             assert c["measure"]["metric"] in analysis.METRICS, f"criterion '{cid}': unknown metric '{c['measure']['metric']}'"
+            assert c["measure"].get("unit") in UNIT, f"criterion '{cid}': measure.unit must be one of {sorted(UNIT)}"
+            assert isinstance(c["side_view"].get("assessable"), bool), f"criterion '{cid}': side_view.assessable must be true or false"
             r = c["rule"]
             assert r.get("type") in RULE_TYPES, f"criterion '{cid}': rule type must be one of {sorted(RULE_TYPES)}"
             if r["type"] == "between":
@@ -78,6 +82,10 @@ def _validate(skill):
             params = c["measure"].get("params") or {}
             for name, low in analysis.METRIC_PARAMS.get(c["measure"]["metric"], {}).items():
                 assert _number(params.get(name)) and params[name] >= low, f"criterion '{cid}': measure.params.{name} must be a number of at least {low}"
+        for name in ERROR_MODEL_KEYS:
+            assert name in skill["error_model"], f"error_model.{name} is missing"
+        for name in VIEW_KEYS:
+            assert name in skill["video_requirements"]["view"], f"video_requirements.view.{name} is missing"
         for name, v in skill["error_model"].items():
             assert _number(v) and v >= 0, f"error_model.{name} must be a number of at least 0"
         for name, v in skill["video_requirements"]["view"].items():

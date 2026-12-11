@@ -9,7 +9,7 @@ The app was built in one Claude Code session. The main agent (Claude Opus 5.5) d
 - wrote most of the code
 - checked every result
 
-The user answered four questions when asked: Claude as the AI coach, local git commits, a difficult clip found on YouTube, and local launch only. The user did not write or review code during the build. After the build, the user installed the Anthropic CLI and signed in, so the AI coach could be run live once.
+The user answered four questions when asked: Claude as the AI coach, local git commits, a difficult clip found on YouTube, and local launch only. The user did not write or review code during the build. After the build, the user installed the Anthropic CLI and signed in, so the AI coach could be run live.
 
 ## What was delegated
 
@@ -38,7 +38,7 @@ The main agent checked each delegated result before keeping it.
   - the warning for a view that is not side-on
 - **Citations.** `scripts/verify_skill_citations.py` checks that each criterion's key phrase appears on its cited page of the reference. 0 citations fail.
 - **Measurements.** Checked on video frames, not only as numbers: a bar drift strip and a depth close-up are in [EVIDENCE.md](EVIDENCE.md).
-- **AI coach.** Three live calls on the common sample, each followed by a wording review. Every number, range and threshold source held every time. Run 1's three faults in meaning were fixed at the source, and so were the draft texts and rule a second review found (D33, D34). Run 2's review found the coach crediting a hip drive the app does not measure, a claim the check's own question also made (D35). Run 3's review found only small wording points, fixed in D36 but not run live.
+- **AI coach.** Four live uploads and one re-assess on the common sample. Each of the first three uploads was followed by a wording review. Every number, range and threshold source held every time. Run 1's three faults in meaning were fixed at the source, and so were the draft texts and rule a second review found (D33, D34). Run 2's review found the coach crediting a hip drive the app does not measure, a claim the check's own question also made (D35). Run 3's review found only small wording points, fixed in D36. Run 4 and its re-assess used those fixes; their text was not reviewed card by card (D39).
 - **Setup.** A fresh clone was installed from `requirements.txt`. The fetch scripts, the tests and an upload of all four clips through the API were then run in it.
 
 ## One meaningful mistake caught

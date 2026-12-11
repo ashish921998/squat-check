@@ -35,7 +35,7 @@ def _json_safe(obj):
 
 def _write_json(path, data, allow_nan=False):
     """Atomic write. Only track.json (internal arrays) keeps NaN."""
-    tmp = path.with_suffix(".tmp")
+    tmp = path.with_name(f"{path.name}.{uuid.uuid4().hex}.tmp")   # unique, so two writers never share one
     tmp.write_text(json.dumps(data if allow_nan else _json_safe(data), allow_nan=allow_nan))
     tmp.replace(path)
 

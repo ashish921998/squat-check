@@ -90,10 +90,10 @@ For example, on the common sample, change the `rule.value` of `bar_over_midfoot`
 
 If the edited file is not valid, re-assess shows the problem and keeps the previous result.
 
-To check that each key phrase appears on its cited page, copy the assignment PDF to `reference/AI_Engineer_Hiring_Assignment.pdf`, then run:
+To check that each key phrase appears on its cited page, pass the path of the assignment PDF:
 
 ```bash
-.venv/bin/python scripts/verify_skill_citations.py
+.venv/bin/python scripts/verify_skill_citations.py path/to/AI_Engineer_Hiring_Assignment.pdf
 ```
 
 ## Investigate a result
@@ -118,7 +118,7 @@ The tests never call the Anthropic API. They replace the client with a fake.
 
 - Nothing in the analysis is mocked. Every result comes from the uploaded video.
 - Manual steps: download the models once, and optionally sign in or set a key for the AI coach.
-- The AI coach was run three times against the live API, each time on the common sample ([EVIDENCE.md](EVIDENCE.md)). Tests use a fake client and never call the API.
+- The AI coach was run against the live API on four uploads and one re-assess, all on the common sample. Runs 1 to 3 were reviewed card by card ([EVIDENCE.md](EVIDENCE.md)). Run 4 was recorded for its cost and verdicts only (D39). Tests use a fake client and never call the API.
 
 ## Files
 
