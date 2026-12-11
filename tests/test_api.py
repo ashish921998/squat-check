@@ -8,6 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 SAMPLE = Path(__file__).resolve().parent.parent / "samples" / "common_sample.mp4"
+MODELS = Path(__file__).resolve().parent.parent / "models"
 
 
 @pytest.fixture()
@@ -51,6 +52,8 @@ def test_a_file_that_is_not_really_a_video_fails_cleanly(client):
     assert j["status"] == "failed" and "video" in j["error"]
 
 
+@pytest.mark.skipif(not all((MODELS / f"pose_landmarker_{n}.task").exists() for n in ("full", "heavy")),
+                    reason="run scripts/fetch_models.sh first")
 def test_a_video_without_a_person_fails_with_the_reason(client, tmp_path):
     clip = tmp_path / "empty.mp4"
     subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc=size=320x240:rate=30", "-t", "3",

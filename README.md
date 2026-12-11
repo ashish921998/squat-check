@@ -60,6 +60,10 @@ Other documents:
 
 Open http://127.0.0.1:8000 and drop a video on the page.
 
+## Why it runs locally
+
+The brief accepts a local launch when hosting is impractical. Hosting this app would need parts it leaves out. The AI coach bills each video to whoever owns the API key, so a public link would need accounts and limits. The app also handles one video at a time and keeps its results as files, with no queue or database. So it runs on your own machine instead.
+
 ## Environment variables
 
 | Name | Required | Purpose |
