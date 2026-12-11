@@ -32,6 +32,7 @@ SCHEMA = {
 
 NUMBER = re.compile(r"(?<![\w.])[-+−]?\d+(?:\.\d+)?")
 PAGES = re.compile(r"\b(?:pp?\.|pages?)\s*((?:\d+\s*(?:,|and|&|–|-)?\s*)+)", re.I)
+OVERCLAIM = re.compile(r"\bonly says\b|\bas you did\b", re.I)   # claims live reviews found going beyond the evidence (D36)
 
 
 def _payload(f):
@@ -93,6 +94,9 @@ def check_text(text, allowed_numbers, allowed_pages):
         problems.append(f"numbers not in the evidence: {bad_num}")
     if bad_pages:
         problems.append(f"pages not cited by this criterion: {bad_pages}")
+    overclaims = sorted({m.group(0).lower() for m in OVERCLAIM.finditer(text)})
+    if overclaims:
+        problems.append(f"claims more than the evidence: {overclaims}")
     return problems
 
 

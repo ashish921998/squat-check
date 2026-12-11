@@ -86,16 +86,16 @@ criteria:
         Depth meets the standard. Keep reaching this depth on every rep; anything higher is a
         partial squat (p.15).
       does_not_meet: >-
-        Squat deeper. Sink until the crease of your hip is clearly below the top of your
-        kneecap (p.15, Figure 2-1 on p.2), keeping your hips back and knees out (p.22).
+        Squat deeper, until the crease of your hip goes below the top of your kneecap (p.15,
+        Figure 2-1 on p.2), keeping your hips back (p.22).
       cannot_assess: >-
         We could not measure your depth from this video. Keep your hips and knees in frame, filmed
         from the side with the camera at hip height. The standard is your hip crease below the top
-        of your kneecap (p.15).
+        of your kneecap (p.15, Figure 2-1 on p.2).
       too_close_to_call: >-
         Whether you reached depth was too close to call: the likely range crosses the line where the
-        hip is level with the top of the kneecap (p.15). Sinking until your hip crease is clearly
-        below the top of your kneecap gives the app a better chance of a clear call.
+        hip is level with the top of the kneecap (p.15). Sinking deeper gives the app a better chance
+        of a clear call.
 
   - id: bar_over_midfoot
     title: Bar over mid-foot
@@ -145,8 +145,8 @@ criteria:
         tolerance.
     feedback:
       meets: >-
-        The bar's drift stayed within the app's tolerance. Keep this path as the weight goes up;
-        heavier weights tolerate less drift (p.11).
+        The bar's drift stayed within the app's tolerance. The book says heavier weights tolerate
+        less drift (p.11), so the bar path matters more as you add weight.
       does_not_meet: >-
         The bar drifted away from mid-foot. Keep it over the middle of your foot all the way down
         and up (pp.8, 11). With light weights some forward position is normal (p.8), so this
@@ -234,11 +234,12 @@ criteria:
       basis: app_tolerance
       note: >-
         The document says the back angle on the way up is critical and warns against flopping
-        forward (p.32), but gives no number. 10 degrees is the app's tolerance.
+        forward (p.32), but gives no number. 10 degrees is the app's tolerance. Noise alone gives a
+        small positive reading, so a small value does not show that the back became more horizontal.
     feedback:
       meets: >-
-        Your back angle became more horizontal by less than the app's tolerance in the first half of
-        the way up. The app does not track which way your hips move; the book's cue is to drive them
+        In the first half of the way up, the app saw no increase in your forward lean beyond its
+        tolerance. The app does not track which way your hips move; the book's cue is to drive them
         straight up, not forward (p.32).
       does_not_meet: >-
         Your chest fell forward as you came up. Drive your hips straight up, not forward, and keep

@@ -33,6 +33,9 @@ Running log for the squat analysis build. Each entry says what was decided, what
 | 11 Dec 09:11–09:19 | 21 of 24 reports stood. Triage, then an advisor review. |
 | 11 Dec 09:19–09:28 | Check questions, drafts and coach rules fixed, with one test for every too-close draft (D35). Docs. Commit. |
 | 11 Dec 09:28–09:30 | Advisor review of that commit: a grep that never ran, one report left out of the tally, and this review unlogged. Fixed. Commit. |
+| 11 Dec 09:34–09:35 | You approved a third live run. Run 3 on the common sample: $0.1700, the same verdicts (D36). |
+| 11 Dec 09:36–10:05 | Wording review in the background: four reviewers, four skeptics. Meanwhile: run 3's cost and comparison in the docs. |
+| 11 Dec 10:05–10:19 | 11 of 18 reports stood, all nits. Advisor review of the plan. Skill wording, a two-phrase check, tests and docs (D36). Commit. |
 
 ## Brief checklist
 
@@ -295,3 +298,18 @@ Taken from assignment pages 2 and 3. Each item is ticked only with a pointer to 
 - **Checked:** 38 tests pass, the citation check passes, and the rules run offline on all 14 stored tracks. Two sentences the new rules may draw out pass the evidence check. The skill hash is now `8df6281ad171`.
 - **Not done:** the fixes have not run live. One more call on the common sample costs about $0.15. Three nits stay: a value stored to three places and shown to two prints 0.24 for 0.245012 (the verdict is the same), "pose models" stays as the page's label, and "the book only says this angle is critical" was upheld by one reviewer and refuted by another.
 - **Principle:** Fix Root Causes (the coach repeated a claim the check's own question and draft made). Encode Lessons in Structure (one test over every check, where D33 tested one).
+
+### D36. Live run 3: only small wording points, so stop here
+- **Run:** you approved one more live call. Job `0d5d8823e2ca` (commit cce3a62, skill `8df6281ad171`): $0.1700 against an estimate of about $0.15, 40.0 s, the same verdicts. Output grew by 1,036 tokens while the visible text grew by 2%.
+- **Review:** the same four lenses and skeptics. 18 reports: 11 stood, all nits, and 7 were refuted. Run 2's faults did not come back as found. A softer form of the hip credit remained ("Keep driving ... hips straight up", upheld by one skeptic of three).
+- **Chose:** fix the skill's own wording.
+  - The drive draft and rule 3's example no longer state a direction. The reading has no negative values in practice, and the rule note now says so.
+  - The bar's pass draft drops "Keep this path as the weight goes up".
+  - The depth drafts attach pages only to the book's words. The crease is in Figure 2-1 on p.2, "clearly" is the app's margin, and p.22 does not say "knees out".
+  - Rule 3 asks for a pass to be given as the book's cue, not as something to keep doing. Rule 4 bans "only says".
+  - The evidence check rejects "only says" and "as you did". Replayed on all three runs, it catches only reviewed faults.
+  - EVIDENCE.md prints rep 2's bar drift as the page does (0.24).
+- **Rejected:** a check on "Keep" for passing cards. Replayed, it would have replaced 4 of 12 cards in every run, including cards two skeptics cleared.
+- **Not done:** no fourth live run. The D36 fixes are untested live, and on a new run some cards may show the built-in text. The rounding in code and the "pose models" label stay.
+- **Checked:** 40 tests pass, and the two new ones fail with the check switched off. The citation check passes. All 15 stored tracks run offline with no verdict changes. Skill hash `57a45be944a7`.
+- **Principle:** Fix Root Causes (most points came from the skill's own drafts). Encode Lessons in Structure, sized by a replay. Laziness Protocol: stop at nits.

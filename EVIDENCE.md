@@ -3,7 +3,7 @@
 ## How this evidence was made
 
 - **Code.** Commit `e9b491f`, installed in a fresh clone from `requirements.txt`.
-- **AI coach.** Off for these runs, so the page shows the skill's own text. Section 1 ends with two live runs of the coach on the common sample.
+- **AI coach.** Off for these runs, so the page shows the skill's own text. Section 1 ends with three live runs of the coach on the common sample.
 - **Clips.** Downloaded with `scripts/fetch_samples.sh`, then uploaded through the app's API (`POST /api/jobs`), the same call the page makes.
 - **Images.** Made from each job's files with `scripts/evidence_frames.py`.
 - **Reproducing it.** YouTube can serve a different encode later. The SHA-256 hashes below let you check that you have the same files. Section 3 shows what a different encode changes.
@@ -45,7 +45,7 @@ Video frames come from the YouTube clips named below and are included only as re
 - **Tracking.** The plate centre was tracked in 100% of frames. The blue trail is the bar path, and the red line is the bar's position at the start of the rep.
 - **Movement.** Facing the lifter's direction, the bar moves 18 px forward by mid-descent and 26 px by the bottom, then returns. The feet stay put, so the camera is still.
 - **Converting to foot lengths.** 26 px is 0.29 of the lifter's foot length (90 px). The plate is nearer the camera than the feet, and this clip's plate and thigh sizes put that factor at 1.32 (D25). So the drift at the feet is 0.22 foot lengths.
-- **Verdict.** With its uncertainty, rep 1 drifts 0.22 ± 0.06 and rep 2 drifts 0.25 ± 0.06 foot lengths. Both are over the app's 0.15 tolerance, so both are "does not meet".
+- **Verdict.** With its uncertainty, rep 1 drifts 0.22 ± 0.06 and rep 2 drifts 0.24 ± 0.06 foot lengths. Both are over the app's 0.15 tolerance, so both are "does not meet".
 - **Basis of the threshold.** The document gives no number for this, so the 0.15 tolerance is labelled as the app's own. The feedback cites the document's note that light weights may sit a little forward of mid-foot (p.8).
 
 ### Depth
@@ -89,7 +89,7 @@ This is the text as recorded. Since D33 the built-in summary says "checks passed
 | Criterion | Rep 1 (bottom 2.13 s) | Rep 2 (bottom 6.27 s) |
 |---|---|---|
 | Depth | Cannot assess: too close to call. +6.8° ± 13.1° | Cannot assess: too close to call. +5.2° ± 11.8° |
-| Bar over mid-foot | Does not meet. 0.22 ± 0.06 | Does not meet. 0.25 ± 0.06 |
+| Bar over mid-foot | Does not meet. 0.22 ± 0.06 | Does not meet. 0.24 ± 0.06 |
 | Back angle at the bottom | Cannot assess: too close to call. 56.0° ± 9.6° | Cannot assess: too close to call. 57.8° ± 9.4° |
 | Back angle on the way up | Meets. 1.1° ± 1.6° | Meets. 2.6° ± 2.9° |
 | Heels down | Meets. 0.01 ± 0.10 | Meets. 0.00 ± 0.08 |
@@ -146,7 +146,39 @@ The summary from run 2:
 - **Smaller points.** The depth text said the pose models disagreed "about where your hip and knee were"; they agreed on the knee. The text did not say the top of the kneecap is estimated. Two pages were attached to "not a number from the book", a claim no page makes.
 - **Left as they are.** Rep 2's bar drift prints as 0.24 where the unrounded value is 0.245012: it is stored to three places, then shown to two. The verdict does not change, because the low end, 0.189, is above 0.15. "Pose models" is engineer vocabulary, but it is also the page's own label for that uncertainty part. One report was split: "the book only says this angle is critical on the way up (p.32)" stood with the pages reviewer and was refuted with the rules reviewer. Its point, that the book gives no number, is true, so it was left.
 
-These are fixed at the source in D35. The questions of the bar, hip-drive and heel checks ask only what each measures. The "meets" drafts on the app's tolerances credit nothing beyond what was measured. Depth has its own "too close to call" draft. Coach rules 3 to 7 cover each fault above. The fixes have not been run live. Each stored job keeps the text it was made with; a new upload or Re-assess uses the current skill, and calls the coach if credentials are set.
+These are fixed at the source in D35. The questions of the bar, hip-drive and heel checks ask only what each measures. The "meets" drafts on the app's tolerances credit nothing beyond what was measured. Depth has its own "too close to call" draft. Coach rules 3 to 7 cover each fault above. Live run 3, below, tested them. Each stored job keeps the text it was made with; a new upload or Re-assess uses the current skill, and calls the coach if credentials are set.
+
+### AI coach wording, live run 3, on the D35 skill
+
+Later that morning the common sample was uploaded a third time with the coach on (job `0d5d8823e2ca`, commit cce3a62, skill hash `8df6281ad171`), to test the D35 fixes. The verdicts and measurements were identical to the earlier runs. The coach wrote every text, and all of them passed the evidence check. The call cost $0.1700 and took 40.0 s, with the same API key as run 2.
+
+Run 2's faults did not come back as found, but a softer form of the first remained (see the review below):
+
+| Run 2 (job `3e676477b28d`) | Run 3 (job `0d5d8823e2ca`) |
+|---|---|
+| "Keep driving your hips straight up out of the bottom, as you did on both reps (pp.23, 32)." (next steps) | No next step on the hip drive. Each rep's explanation ends "The app does not track which way your hips moved." The feedback still begins "Keep driving out of the bottom with the cue from the book: hips straight up, not forward (p.32)." |
+| "Your back angle held on the way up" (summary) | "In the first half of the way up, your back angle became more horizontal by less than the app's tolerance." (summary) |
+| "so the result is not in doubt" (rep 1, depth); "To get a clear depth call next time" (next steps) | "This gives the app a better chance of a clear depth call, though it may not settle it." (next steps) |
+| The app could not tell "what your back angle was at the bottom" (summary) | The app could not tell "whether your back angle at the bottom was inside its range, because the measured ranges crossed the limit" (summary) |
+| The pose models disagreed "about where your hip and knee were" (rep 1, depth) | "Most of this doubt came from the app's two pose models disagreeing." The slope is measured to "an estimated top of your kneecap". (rep 1, depth) |
+
+The summary and next steps from run 3:
+
+> In both reps the bar moved forward from where it started by more than the app's tolerance, so the mid-foot check did not meet. The app could not tell whether you reached depth, or whether your back angle at the bottom was inside its range, because the measured ranges crossed the limit. In the first half of the way up, your back angle became more horizontal by less than the app's tolerance. No heel rise beyond the app's tolerance was detected at the bottom, though the app cannot rule out a smaller rise. Knee position is shown for reference only, because the book gives no number for it.
+>
+> 1. Keep the bar over the middle of your foot all the way down and up (pp.8, 11). In both reps it moved forward from where it started.
+> 2. Pay most attention to the bar path as the weight goes up. The book says heavier weights tolerate less drift (p.11).
+> 3. At the bottom, set the bar over the middle of your foot with your hips back (p.22).
+> 4. Sink until your hip crease is clearly below the top of your kneecap (p.15). This gives the app a better chance of a clear depth call, though it may not settle it.
+
+**Review of run 3.** The same four reviewers and skeptics as for run 2. 18 reports: 11 stood, all graded as nits, and 7 were refuted. None stood as wrong or misleading.
+
+- **A pass given as something to keep doing.** In all three runs, the coach began the feedback on every passing card with "Keep". "Keep your weight balanced over the middle of your feet (p.32)" credits a balance the heel check does not measure (upheld twice). "Keep driving out of the bottom with the cue from the book" was upheld by one skeptic of three; the other two noted the card's explanation says the hips are not tracked.
+- **"The book only says this back angle is critical (p.32)."** Page 32 says more than that. The same phrase was in run 2.
+- **Wording from the skill itself.** The summary's "your back angle became more horizontal by less than the app's tolerance" copies coach rule 3's example, but noise alone gives this reading a small positive value. A next step attached p.15 to "clearly below", the app's margin, as the depth drafts did.
+- **Left as they are.** The rounding of 0.245012 to 0.24 (this file now prints what the page prints) and the "pose models" label.
+
+These are fixed at the source in D36 and have not been run live. The drafts and rule 3 now say what was measured without a direction, give a pass as the book's cue rather than "keep", and attach pages only to the book's words. The evidence check now also rejects "only says" and "as you did". Replayed on all three runs, that would have replaced only reviewed faults: one card in each of runs 2 and 3, and run 2's summary. A check on "Keep" was not added, because it would have replaced 4 of the 12 cards in every run so far.
 
 ## 2. Clip A: a difficult real-world set
 
@@ -224,7 +256,7 @@ A phone-style copy of the common sample was also uploaded: HEVC in a `.mov`, 60 
 
 The rule value of `bar_over_midfoot` was edited and the common sample re-assessed, using the cached tracking:
 
-| `rule.value` | Rep 1 (0.22 ± 0.06) | Rep 2 (0.25 ± 0.06) | Counts (meets, does not meet, cannot assess) |
+| `rule.value` | Rep 1 (0.22 ± 0.06) | Rep 2 (0.24 ± 0.06) | Counts (meets, does not meet, cannot assess) |
 |---|---|---|---|
 | 0.15 (shipped) | Does not meet | Does not meet | 4, 2, 6 |
 | 0.25 | Too close to call | Too close to call | 4, 0, 8 |

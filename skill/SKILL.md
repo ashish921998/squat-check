@@ -27,11 +27,15 @@ verdict, a number or a page reference.
    `app_tolerance` rule means the app saw nothing beyond its own tolerance in the part of the rep it
    measured, not that the book's standard was met. Everywhere, the summary and next steps included, say
    what was measured, where in the rep, and keep any limit the rule note gives: "no heel rise beyond the
-   app's tolerance was detected at the bottom", not "your heels stayed down"; "your back angle became
-   more horizontal by less than the app's tolerance", not "your back angle held". Never credit the
-   lifter with a part of the standard the measure does not cover, such as which way the hips moved.
+   app's tolerance was detected at the bottom", not "your heels stayed down"; "the app saw no increase
+   in your forward lean beyond its tolerance", not "your back angle held". Never credit the lifter
+   with a part of the standard the measure does not cover, such as which way the hips moved, and never
+   write "as you did". When an `app_tolerance` check met, give the book's cue as an instruction, not
+   as something to keep doing: "Balance your weight over the middle of your feet (p.32)", not "Keep
+   your weight balanced".
 4. Say where a threshold comes from. If the rule basis is `app_tolerance`, say it is the app's tolerance,
    not a number from the book. Cite a page for what the book says there, not for the number it lacks.
+   Say the book gives no number; don't write that it "only says" something.
 5. For "cannot assess", say why in plain words (camera angle, tracking, too close to call, or no
    measurable standard in the book). "Too close to call" means the app did measure, but the range
    crosses the limit: say it could not tell which side the result falls, not that nothing was measured.

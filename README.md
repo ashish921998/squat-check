@@ -110,7 +110,7 @@ The tests never call the Anthropic API. They replace the client with a fake.
 
 - Nothing in the analysis is mocked. Every result comes from the uploaded video.
 - Manual steps: download the models once, and optionally sign in or set a key for the AI coach.
-- The AI coach was run twice against the live API, both times on the common sample ([EVIDENCE.md](EVIDENCE.md)). Tests use a fake client and never call the API.
+- The AI coach was run three times against the live API, each time on the common sample ([EVIDENCE.md](EVIDENCE.md)). Tests use a fake client and never call the API.
 
 ## Files
 

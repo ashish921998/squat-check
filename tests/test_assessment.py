@@ -1,4 +1,5 @@
 import json
+import re
 import shutil
 from pathlib import Path
 from types import SimpleNamespace
@@ -146,6 +147,37 @@ def test_agent_text_may_only_use_numbers_and_pages_from_its_finding():
     assert agent.check_text("Your hip was 9.5° low.", allowed, pages)
     assert agent.check_text("See p.32 for hip drive.", allowed, pages)
     assert agent.check_text("Pages pp.2, 15 explain depth.", allowed, pages) == []
+    assert agent.check_text("The book only says depth matters (p.15).", allowed, pages)
+    assert agent.check_text("Keep sinking this deep, as you did on both reps.", allowed, pages)
+
+
+def test_coach_text_that_claims_more_than_the_evidence_falls_back_to_the_skill_text(tmp_path, monkeypatch):
+    (tmp_path / "track.json").write_text(FIXTURE.read_text())
+    fake_claude(monkeypatch, {
+        "summary": "We found 2 reps. Your bar moved forward of mid-foot (pp.8, 11).",
+        "next_steps": ["Keep driving your hips straight up out of the bottom, as you did on both reps (p.32)."],
+        "findings": [
+            {"rep": 1, "criterion_id": "back_angle_drive", "feedback": "Drive your hips straight up, not forward (p.32).",
+             "explanation": "The book only says this back angle is critical (p.32)."},
+            {"rep": 2, "criterion_id": "back_angle_drive", "feedback": "Drive your hips straight up, not forward (p.32).",
+             "explanation": "The app does not track which way your hips moved."},
+        ]})
+    pipeline.assess(tmp_path)
+    r = json.loads((tmp_path / "result.json").read_text())
+
+    assert finding(r, 1, "back_angle_drive")["text_source"] == "skill"
+    assert finding(r, 2, "back_angle_drive")["text_source"] == "agent"
+    assert r["summary"]["text_source"] == "skill"
+    problems = {(x["rep"], x["criterion_id"]): " ".join(x["problems"]) for x in r["agent"]["rejected"]}
+    assert "only says" in problems[(1, "back_angle_drive")] and "as you did" in problems[(None, "summary")]
+
+
+def test_the_skills_drafts_give_a_pass_as_a_cue_not_as_credit():
+    for c in rules.load_skill()["criteria"]:
+        if c["rule"]["basis"] == "app_tolerance":
+            assert not re.search(r"(?:^|[.;]\s+)keep\b", c["feedback"]["meets"], re.I), c["id"]
+        for text in c["feedback"].values():
+            assert not agent.OVERCLAIM.search(text), c["id"]
 
 
 def fake_claude(monkeypatch, reply):
